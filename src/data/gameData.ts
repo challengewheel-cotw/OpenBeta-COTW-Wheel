@@ -39,6 +39,8 @@ export type AnimalCallId =
   | 'moose'
   | 'crocodile'
   | 'tiger'
+  | 'beaver'
+  | 'jaguar'
   | 'watusi'
   | 'custom';
 
@@ -116,6 +118,8 @@ export const WEAPON_PACKS: WeaponPack[] = [
   { key: 'hpp', name: 'Hunter Power Pack', category: 'pack' },
   { key: 'hth', name: 'High Tech Hunting Pack', category: 'pack' },
   { key: 'bear', name: 'Bearclaw Bow', category: 'pack' },
+  { key: 'pff', name: 'Pump, Flip and Fire Pack', category: 'pack' },
+  { key: 'mcw', name: 'Multi-Class Weapon Pack', category: 'pack' },
   { key: 'owp', name: 'Old West Weapon Pack', category: 'pack' },
 ];
 
@@ -135,11 +139,11 @@ export const BASE_RESERVES: Reserve[] = [
   { id: 'newengland', name: 'New England Mountains', classes: '1-2, 4, 7-8', animalClasses: [1, 2, 4, 7, 8], dlcKey: 'new', biome: 'm', callId: 'moose', regionCode: 'US' },
   { id: 'emerald', name: 'Emerald Coast Australia', classes: '1-6, 8-9', animalClasses: [1, 2, 3, 4, 5, 6, 8, 9], dlcKey: 'eme', biome: 'c', callId: 'crocodile', regionCode: 'AU' },
   { id: 'sundarpatan', name: 'Sundarpatan Nepal', classes: '1-4, 6, 9', animalClasses: [1, 2, 3, 4, 6, 9], dlcKey: 'sun', biome: 'm', callId: 'tiger', regionCode: 'NP' },
-  { id: 'salzwiesen', name: 'Salzwiesen Park', classes: '1-3', animalClasses: [1, 2, 3], dlcKey: 'sal', biome: 'c', callId: 'waterfowl', regionCode: 'DE' },
-  { id: 'askiy', name: 'Askiy Ridge Preserve', classes: '1-2, 4-9', animalClasses: [1, 2, 4, 5, 6, 7, 8, 9], dlcKey: 'ask', biome: 't', callId: 'elk', regionCode: 'CA' },
-  { id: 'torr', name: 'Tòrr nan Sithean', classes: '1, 3-6', animalClasses: [1, 3, 4, 5, 6], dlcKey: 'tor', biome: 'm', callId: 'red_deer', regionCode: 'GB' },
-  { id: 'intisuyu', name: 'Intisuyu (Peru)', classes: '1-9', animalClasses: [1, 2, 3, 4, 5, 6, 7, 8, 9], dlcKey: 'int', biome: 'w', callId: 'tiger', regionCode: 'PE' },
-  { id: 'goodnight', name: 'Goodnight Ranch (Texas)', classes: '1, 3-7, 9', animalClasses: [1, 3, 4, 5, 6, 7, 9], dlcKey: 'gnr', biome: 'd', callId: 'watusi', regionCode: 'US' },
+  { id: 'salzwiesen', name: 'Salzwiesen Park', classes: '1-2', animalClasses: [1, 2], dlcKey: 'sal', biome: 'c', callId: 'waterfowl', regionCode: 'DE' },
+  { id: 'askiy', name: 'Askiy Ridge Hunting Preserve', classes: '1-9', animalClasses: [1, 2, 3, 4, 5, 6, 7, 8, 9], dlcKey: 'ask', biome: 't', callId: 'beaver', regionCode: 'CA' },
+  { id: 'torr', name: 'Tòrr nan Sithean', classes: '1-6', animalClasses: [1, 2, 3, 4, 5, 6], dlcKey: 'tor', biome: 'm', callId: 'red_deer', regionCode: 'GB' },
+  { id: 'intisuyu', name: 'Intisuyu (Peru)', classes: '1-7', animalClasses: [1, 2, 3, 4, 5, 6, 7], dlcKey: 'int', biome: 'w', callId: 'jaguar', regionCode: 'PE' },
+  { id: 'goodnight', name: 'Goodnight Ranch (Texas)', classes: '1, 3-9', animalClasses: [1, 3, 4, 5, 6, 7, 8, 9], dlcKey: 'gnr', biome: 'd', callId: 'watusi', regionCode: 'US' },
 ];
 
 export const WEAPONS: Weapon[] = [
@@ -218,16 +222,34 @@ export const WEAPONS: Weapon[] = [
   { name: 'Curman .50 Inline', type: 'G', classes: '4-8', dlcKey: 'new', action: 'muzzle' },
   { name: 'Zagan Varminter .22-250', type: 'G', classes: '1-4', dlcKey: 'eme', action: 'bolt' },
   { name: 'Gandhare .577/450', type: 'G', classes: '7-9', dlcKey: 'sun', action: 'break' },
-  { name: 'GOPI 10G Grand', type: 'S', classes: '1-8', dlcKey: 'sal', action: 'break' },
+  { name: 'Gopi 10G Grand', type: 'S', classes: '1-9', dlcKey: 'sal', action: 'break' },
+  { name: 'Laperriere Outrider .30-30', type: 'G', classes: '2-6', dlcKey: 'ask', action: 'lever' },
+  { name: 'Benelhag 12G', type: 'S', classes: '1-8', dlcKey: 'tor', action: 'semi' },
+  // Pump, Flip and Fire Pack
+  { name: 'Anantha Action .22 Mag', type: 'G', classes: '1-2', dlcKey: 'pff', action: 'lever' },
+  { name: 'Frost .257', type: 'G', classes: '2-6', dlcKey: 'pff', action: 'pump' },
+  { name: 'Giddings SSC .410 Coyote', type: 'S', classes: '1-5', dlcKey: 'pff', action: 'break' },
+  // Multi-Class Weapon Pack
+  { name: 'Alis Precision Shot .25-06', type: 'G', classes: '2-7', dlcKey: 'mcw', action: 'bolt' },
+  { name: 'Joneros .17HMR', type: 'G', classes: '1-2', dlcKey: 'mcw', action: 'bolt' },
+  { name: 'Richardsson .500', type: 'G', classes: '8-9', dlcKey: 'mcw', action: 'bolt' },
+  { name: 'Cassidy Combination Shotgun', type: 'S', classes: '1-8', dlcKey: 'mcw', action: 'double' },
   // Old West Weapon Pack
   { name: 'HWEEN .45-90 Buffalo', type: 'G', classes: '4-9', dlcKey: 'owp', action: 'break' },
   { name: 'Humphrey 10G Coach Gun', type: 'S', classes: '1-9', dlcKey: 'owp', action: 'double' },
   { name: 'Maijo .44-40 Special', type: 'H', classes: '2-5', dlcKey: 'owp', action: 'revolver' },
   // Intisuyu weapon
-  { name: 'Dahler CB-150', type: 'A', classes: '1-7', dlcKey: 'int', action: 'crossbow' },
+  { name: 'Dahler Reverse Draw CB-150', type: 'A', classes: '1-7', dlcKey: 'int', action: 'crossbow' },
 ];
 
 export const slugify = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+export const legacySlugify = (s: string): string =>
   s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export const parseRange = (range: string): [number, number] => {

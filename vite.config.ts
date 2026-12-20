@@ -15,7 +15,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: './',
           name: 'theHunter Challenge-Rad',
           short_name: 'COTW Rad',
           description: 'Interaktives Challenge-Rad, Speedrun-Rangliste, Killcounter und Hardcore-Modus für theHunter: Call of the Wild.',
@@ -23,8 +23,8 @@ export default defineConfig(() => {
           background_color: '#0d120e',
           display: 'standalone',
           orientation: 'portrait-primary',
-          start_url: '/',
-          scope: '/',
+          start_url: './',
+          scope: './',
           icons: [
             {
               src: 'pwa-192x192.png',
@@ -101,6 +101,27 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const standaloneSrc = path.resolve(__dirname, 'github-index.html');
+          const standaloneDest = path.resolve(distDir, 'theHunter-Challenge-Rad.html');
+          if (fs.existsSync(distDir) && fs.existsSync(standaloneSrc)) {
+            fs.copyFileSync(standaloneSrc, standaloneDest);
+          }
+        },
+      },
+      {
+        name: 'serve-offline-html-dev',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use('/theHunter-Challenge-Rad.html', (_req, res, next) => {
+            const standaloneSrc = path.resolve(__dirname, 'github-index.html');
+            if (!fs.existsSync(standaloneSrc)) {
+              next();
+              return;
+            }
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="theHunter-Challenge-Rad.html"');
+            fs.createReadStream(standaloneSrc).pipe(res);
+          });
         },
       },
     ],

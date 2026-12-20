@@ -916,6 +916,76 @@ class SoundEngine {
         break;
       }
 
+      case 'beaver': {
+        // Sharp flat tail-slap water splash + rodent alarm whine
+        const slapOsc = ctx.createOscillator();
+        const slapGain = ctx.createGain();
+        slapOsc.type = 'triangle';
+        slapOsc.frequency.setValueAtTime(165, now);
+        slapOsc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+        slapGain.gain.setValueAtTime(0.46, now);
+        slapGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+        slapOsc.connect(slapGain);
+        this.connectDryAndWet(ctx, slapGain, 0.45);
+        slapOsc.start(now);
+        slapOsc.stop(now + 0.2);
+
+        const splash = ctx.createBufferSource();
+        splash.buffer = this.getNoiseBuffer(ctx);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'bandpass';
+        lp.frequency.setValueAtTime(1450, now + 0.01);
+        lp.frequency.exponentialRampToValueAtTime(320, now + 0.65);
+        lp.Q.setValueAtTime(0.85, now + 0.01);
+        const spg = ctx.createGain();
+        spg.gain.setValueAtTime(0.55, now + 0.01);
+        spg.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
+        splash.connect(lp);
+        lp.connect(spg);
+        this.connectDryAndWet(ctx, spg, 0.56);
+        splash.start(now + 0.01);
+        splash.stop(now + 0.78);
+
+        this.playDynamicFormantCall(
+          ctx,
+          now + 0.42,
+          0.46,
+          [420, 620, 340],
+          [
+            { from: 980, mid: 1320, to: 840, q: 3.1, gain: 0.72 },
+            { from: 1950, mid: 2450, to: 1700, q: 3.4, gain: 0.32 },
+          ],
+          { wave: 'triangle', vibratoHz: 11, vibratoDepth: 14, breathAmount: 0.18, wet: 0.52, volume: 0.2, midAt: 0.35 }
+        );
+        break;
+      }
+
+      case 'jaguar': {
+        // Signature rhythmic guttural sawing grunts of a South American Jaguar
+        [0, 0.32, 0.64, 0.96, 1.32].forEach((off, idx) => {
+          this.playDynamicFormantCall(
+            ctx,
+            now + off,
+            idx === 4 ? 0.42 : 0.24,
+            [115 - idx * 5, 84, 52],
+            [
+              { from: 250, mid: 185, to: 135, q: 1.9, gain: 1.05 },
+              { from: 540, mid: 410, to: 290, q: 2.4, gain: 0.62 },
+            ],
+            {
+              wave: 'sawtooth',
+              vibratoHz: 28,
+              vibratoDepth: 9,
+              raspAmount: 0.95,
+              breathAmount: 0.48,
+              wet: 0.64,
+              volume: 0.32 - idx * 0.025,
+            }
+          );
+        });
+        break;
+      }
+
       case 'watusi': {
         // Deep resonant Ankole-Watusi bovine bellow: long chest roar + trailing low grumble
         this.playDynamicFormantCall(

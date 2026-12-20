@@ -1,7 +1,106 @@
-import { slugify } from '../data/gameData';
+import { BASE_RESERVES, WEAPONS, legacySlugify, slugify } from '../data/gameData';
 
 const WIKI_CACHE_KEY = 'hcw_wiki_cache_v1';
 const WIKI_API = 'https://thehuntercotw.fandom.com/api.php';
+
+export const DEFAULT_WIKI_IMAGES: Record<string, string> = {
+  // Reserves (20)
+  hirschfelden: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/71/Hirschfelden_logo-background.jpg/revision/latest?cb=20211229205958',
+  laytonlake: 'https://static.wikia.nocookie.net/thehuntercotw/images/b/b2/Layton_lake_district.jpg/revision/latest?cb=20171014210513',
+  medvedtaiga: 'https://static.wikia.nocookie.net/thehuntercotw/images/4/44/Medved_logo-background.png/revision/latest/scale-to-width-down/560?cb=20220104230236',
+  vurhongasavanna: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/05/Vurhonga_logo-background_transluc.png/revision/latest?cb=20220104202418',
+  parquefernando: 'https://static.wikia.nocookie.net/thehuntercotw/images/b/b7/ParqueFernando_logo-background.jpg/revision/latest?cb=20211228122631',
+  yukonvalley: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/1d/Yukon_logo-background_translucent.png/revision/latest?cb=20211231144440',
+  cuatrocolinas: 'https://static.wikia.nocookie.net/thehuntercotw/images/3/34/CuatroColinas_logo-background.jpg/revision/latest?cb=20211228123050',
+  silverridgepeaks: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/03/SilverRidgePeaks_logo-background.jpg/revision/latest?cb=20211228122850',
+  teawaroa: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/87/TeAwaroa_logo-background.jpg/revision/latest?cb=20211229062629',
+  ranchodelarroyo: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/13/RanchoDelArroyo_logo-background_transluc.png/revision/latest?cb=20220104223543',
+  mississippiacres: 'https://static.wikia.nocookie.net/thehuntercotw/images/5/5c/Mississippi_logo-background_transluc.png/revision/latest?cb=20220104201434',
+  revontulicoast: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/7a/Revontuli_logo-background_transluc.png/revision/latest?cb=20220601102716',
+  newenglandmountains: 'https://static.wikia.nocookie.net/thehuntercotw/images/4/4e/NewEngland.png/revision/latest?cb=20230403222703',
+  emeraldcoastaustralia: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/7e/Logo_of_Emerald_Coast.png/revision/latest/scale-to-width-down/560?cb=20230613222518',
+  sundarpatannepal: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/0e/Logo_of_Sundapatan.png/revision/latest/scale-to-width-down/560?cb=20240529120526',
+  salzwiesenpark: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/a8/Salzwiesen_Park_Logo_Temporary.png/revision/latest?cb=20241130203200',
+  askiyridgehuntingpreserve: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/e5/Logo_of_Askiy_Ridge.jpg/revision/latest/scale-to-width-down/560?cb=20250527182141',
+  torrnansithean: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/9d/Logo_of_Torr_nan_Sithean.jpg/revision/latest/scale-to-width-down/560?cb=20251118152718',
+  intisuyuperu: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/ad/Intisuyu_peru_hunting_reserve.png/revision/latest?cb=20261020040955',
+  goodnightranchtexas: 'https://static.wikia.nocookie.net/thehuntercotw/images/3/36/Good-night-ranch-icon.webp/revision/latest/scale-to-width-down/558?cb=20261210034758',
+  // Weapons (74)
+  ranger243: 'https://static.wikia.nocookie.net/thehuntercotw/images/3/3e/Ranger243.png/revision/latest/scale-to-width-down/560?cb=20210221085617',
+  '270huntsman': 'https://static.wikia.nocookie.net/thehuntercotw/images/b/b3/270Huntsman.png/revision/latest/scale-to-width-down/560?cb=20210221094501',
+  rangemaster338: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/00/Rangemaster338.png/revision/latest/scale-to-width-down/560?cb=20210222072224',
+  '7mmregentmagnum': 'https://static.wikia.nocookie.net/thehuntercotw/images/5/55/7mmRegentMagnum.png/revision/latest/scale-to-width-down/560?cb=20210222055631',
+  '223docent': 'https://static.wikia.nocookie.net/thehuntercotw/images/d/d9/223Docent.png/revision/latest/scale-to-width-down/560?cb=20210221084731',
+  whitlockmodel863030: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/de/WhitlockModel86.png/revision/latest/scale-to-width-down/560?cb=20210222071154',
+  coachmatelever4570: 'https://static.wikia.nocookie.net/thehuntercotw/images/f/f7/CoachmateLever4570.png/revision/latest/scale-to-width-down/560?cb=20210222075103',
+  cavershamsteward12g: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/7c/CavershamSteward12G.png/revision/latest/scale-to-width-down/560?cb=20210224025639',
+  cacciatore12g: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/e6/Cacciatore12G.png/revision/latest/scale-to-width-down/560?cb=20210224031309',
+  focoso357: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/ed/Focoso357.png/revision/latest/scale-to-width-down/560?cb=20240424163332',
+  rhino454: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/ed/Rhino454.png/revision/latest/scale-to-width-down/560?cb=20210225202303',
+  panther44magnum: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/a5/44PantherMagnum.png/revision/latest/scale-to-width-down/560?cb=20210225201440',
+  razorbackcb60: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/8c/RazorbackLiteCB60.png/revision/latest/scale-to-width-down/560?cb=20210225094956',
+  hawkedgecb70: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/89/HawkEdgeCB70.png/revision/latest/scale-to-width-down/560?cb=20210225105056',
+  davani4010mm: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/99/10mmDavani40A.png/revision/latest/scale-to-width-down/560?cb=20230202220633',
+  rcuomo243: 'https://static.wikia.nocookie.net/thehuntercotw/images/5/5b/243RCuomoCompetitor.png/revision/latest/scale-to-width-down/560?cb=20230202220059',
+  rolleston45colt: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/e3/45RollestonCavalry.png/revision/latest/scale-to-width-down/560?cb=20230202220503',
+  virant22lr: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/90/Virant22LRExpress.png/revision/latest/scale-to-width-down/560?cb=20210222081214',
+  houyirecurve: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/8c/HouyiRecurveBow.png/revision/latest/scale-to-width-down/560?cb=20210225102547',
+  crosspointcb165: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/e0/CrosspointCB165Classic.png/revision/latest/scale-to-width-down/560?cb=20210225112446',
+  mangiafico41045colt: 'https://static.wikia.nocookie.net/thehuntercotw/images/5/5d/Mangiafico41045ColtFlatBlack.png/revision/latest/scale-to-width-down/560?cb=20210225201903',
+  grelckdrilling: 'https://static.wikia.nocookie.net/thehuntercotw/images/2/2d/GrelckDrillingRifleClassic.png/revision/latest/scale-to-width-down/560?cb=20210225061133',
+  solokhinmn1890: 'https://static.wikia.nocookie.net/thehuntercotw/images/b/b5/SolokhinMN1890AssemblyLine.png/revision/latest/scale-to-width-down/560?cb=20210223034141',
+  andersson22lr: 'https://static.wikia.nocookie.net/thehuntercotw/images/c/c6/Andersson22LRWoodsman.png/revision/latest/scale-to-width-down/560?cb=20210225201627',
+  eckers3006: 'https://static.wikia.nocookie.net/thehuntercotw/images/f/f9/Eckers3006Prestige.png/revision/latest/scale-to-width-down/560?cb=20210223111743',
+  vasquezcyclone45luft: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/ef/VasquezCyclone45.png/revision/latest/scale-to-width-down/560?cb=20210223121409',
+  nordin20sa: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/eb/Nordin20SAServiceman.png/revision/latest/scale-to-width-down/560?cb=20210225074057',
+  streckersxs20g: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/df/StreckerSxS20GScarlett.png/revision/latest/scale-to-width-down/560?cb=20210224035528',
+  millermodel189110g: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/dd/MillerModel1891Rancher.png/revision/latest/scale-to-width-down/560?cb=20210225084024',
+  m1iwaniec: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/7a/M1IwaniecVeteran.png/revision/latest/scale-to-width-down/560?cb=20210223214724',
+  hudzik50caplock: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/df/Hudzik50CaplockTerra.png/revision/latest/scale-to-width-down/560?cb=20210223211858',
+  strandberg10sa: 'https://static.wikia.nocookie.net/thehuntercotw/images/6/6f/Strandberg10SAExecutive.png/revision/latest/scale-to-width-down/560?cb=20240424160827',
+  arzyna300mag: 'https://static.wikia.nocookie.net/thehuntercotw/images/2/2b/Arzyna.300MagTactical.png/revision/latest/scale-to-width-down/560?cb=20240424160631',
+  jernberg4570contender: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/1b/.45-70JernbergSuperior.png/revision/latest/scale-to-width-down/560?cb=20240424160950',
+  moradimodel1894: 'https://static.wikia.nocookie.net/thehuntercotw/images/c/ce/Moradi_Model_1894.png/revision/latest/scale-to-width-down/560?cb=20240429071339',
+  stenbergtakedownrecurve: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/95/Stenberg_Takedown_Recurve_Bow.png/revision/latest/scale-to-width-down/560?cb=20240424164341',
+  zarza10308: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/92/Zarza-10308Moonlight.png/revision/latest/scale-to-width-down/560?cb=20220313230249',
+  zarza15223: 'https://static.wikia.nocookie.net/thehuntercotw/images/2/25/Zarza-15223Midnight.png/revision/latest/scale-to-width-down/560?cb=20220313230022',
+  zarza1522lr: 'https://static.wikia.nocookie.net/thehuntercotw/images/e/e0/Zarza-1522LRShadow.png/revision/latest/scale-to-width-down/560?cb=20220313224737',
+  perry308: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/dd/Perry_.308.png/revision/latest/scale-to-width-down/560?cb=20250326114051',
+  quistreaper762x39: 'https://static.wikia.nocookie.net/thehuntercotw/images/4/4e/Quist_Reaper_7.62x39.png/revision/latest/scale-to-width-down/560?cb=20250326115052',
+  hansson3006: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/92/Hansson_.30-06.png/revision/latest/scale-to-width-down/560?cb=20250326114700',
+  vallgarda375: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/a1/Vallgarda.375.png/revision/latest?cb=20241201160021',
+  forselite300: 'https://static.wikia.nocookie.net/thehuntercotw/images/f/fd/ForsElite.300.png/revision/latest?cb=20241201161757',
+  johansson450: 'https://static.wikia.nocookie.net/thehuntercotw/images/b/bf/Johansson.450.png/revision/latest/scale-to-width-down/560?cb=20241201160906',
+  olssonmodel23: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/d0/OlssonModel23308.png/revision/latest/scale-to-width-down/560?cb=20230316235335',
+  malmer7mmmagnum: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/d4/Malmer7mmMagnum.png/revision/latest/scale-to-width-down/560?cb=20230316235040',
+  tsurugilrr338: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/80/TsurugiLRR338.png/revision/latest/scale-to-width-down/560?cb=20230316234703',
+  kotercb65: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/0b/KoterCB65Orpheus.png/revision/latest/scale-to-width-down/560?cb=20210225121928',
+  bearclawcb60: 'https://static.wikia.nocookie.net/thehuntercotw/images/2/2d/BearclawLiteCB60.png/revision/latest/scale-to-width-down/560?cb=20210225110209',
+  king470db: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/85/King470DBZenith.png/revision/latest/scale-to-width-down/560?cb=20210223025732',
+  alexanderlongbow: 'https://static.wikia.nocookie.net/thehuntercotw/images/7/76/AlexanderLongbowLacquered.png/revision/latest/scale-to-width-down/560?cb=20210225115748',
+  martensson65mm: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/9c/Martensson65Thunder.png/revision/latest/scale-to-width-down/560?cb=20210223120632',
+  flsporter303: 'https://static.wikia.nocookie.net/thehuntercotw/images/d/de/FLSporter303Burnished.png/revision/latest/scale-to-width-down/560?cb=20210223222211',
+  cousomodel1897: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/0f/CousoModel1897Vaquero.png/revision/latest/scale-to-width-down/560?cb=20211222222351',
+  kullman22h: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/17/Kullman22HWasp.png/revision/latest/scale-to-width-down/560?cb=20211222211149',
+  '300canningmagnum': 'https://static.wikia.nocookie.net/thehuntercotw/images/5/5b/300CanningMagnumFrontier.png/revision/latest/scale-to-width-down/560?cb=20210223044452',
+  curman50inline: 'https://static.wikia.nocookie.net/thehuntercotw/images/f/f4/Curman_.50_Inline.png/revision/latest/scale-to-width-down/560?cb=20230701105224',
+  zaganvarminter22250: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/1a/ZaganVarminter22250.png/revision/latest/scale-to-width-down/560?cb=20230629044517',
+  gandhare577450: 'https://static.wikia.nocookie.net/thehuntercotw/images/0/06/GandhareRifle.png/revision/latest/scale-to-width-down/560?cb=20240619073859',
+  gopi10ggrand: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/1e/Gopi10GGrand.png/revision/latest?cb=20241201162233',
+  laperriereoutrider3030: 'https://static.wikia.nocookie.net/thehuntercotw/images/c/c6/Laperriere_Outrider_.30-30.png/revision/latest/scale-to-width-down/560?cb=20260416104248',
+  benelhag12g: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/ad/Benelhag_12G.png/revision/latest/scale-to-width-down/560?cb=20260415161635',
+  ananthaaction22mag: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/af/Anantha_Action_.22Mag.png/revision/latest/scale-to-width-down/560?cb=20260416103444',
+  frost257: 'https://static.wikia.nocookie.net/thehuntercotw/images/a/ad/Frost_.257.png/revision/latest/scale-to-width-down/560?cb=20260416103752',
+  giddingsssc410coyote: 'https://static.wikia.nocookie.net/thehuntercotw/images/8/8e/Giddings_SSC_.410_Coyote.png/revision/latest/scale-to-width-down/560?cb=20260416092049',
+  alisprecisionshot2506: 'https://static.wikia.nocookie.net/thehuntercotw/images/1/15/Alis_Precision_Shot_.25-06.png/revision/latest/scale-to-width-down/560?cb=20260416104907',
+  joneros17hmr: 'https://static.wikia.nocookie.net/thehuntercotw/images/3/39/Joneros_.17HMR.png/revision/latest/scale-to-width-down/560?cb=20260416103854',
+  richardsson500: 'https://static.wikia.nocookie.net/thehuntercotw/images/9/93/Richardsson_.500.png/revision/latest/scale-to-width-down/560?cb=20260416104335',
+  cassidycombinationshotgun: 'https://static.wikia.nocookie.net/thehuntercotw/images/c/c3/CassidyCombinationShotgun.png/revision/latest/scale-to-width-down/560?cb=20260416084545',
+  hween4590buffalo: 'https://static.wikia.nocookie.net/thehuntercotw/images/f/fb/Rifle_la_45_90_01_UI-768x432.png/revision/latest/scale-to-width-down/560?cb=20261031100215',
+  humphrey10gcoachgun: 'https://static.wikia.nocookie.net/thehuntercotw/images/4/45/Shotgun_sbs_10ga_01_UI-768x432.png/revision/latest/scale-to-width-down/560?cb=20261031104428',
+  maijo4440special: 'https://cotw.tictactical.co.uk/items/weapons/old-west/maijo-44-40-special.png',
+  dahlerreversedrawcb150: 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4467980/extras/1295e2dee8ea6b55789b259b1396661c.poster.avif?t=1793630406',
+};
 
 /**
  * Exact wiki article titles for reserves and weapons whose display names differ
@@ -24,7 +123,12 @@ const WIKI_TITLE_OVERRIDES: Record<string, string> = {
   newenglandmountains: 'New England Mountains',
   emeraldcoastaustralia: 'Emerald Coast',
   sundarpatannepal: 'Sundarpatan',
-  // Weapons with parenthetical hints or abbreviations
+  salzwiesenpark: 'Salzwiesen Park',
+  askiyridgehuntingpreserve: 'Askiy Ridge Hunting Preserve',
+  torrnansithean: 'Tòrr nan Sithean',
+  intisuyuperu: 'Intisuyu',
+  goodnightranchtexas: 'Goodnight Ranch',
+  // Weapons
   whitlockmodel863030: 'Whitlock Model 86',
   coachmatelever4570: 'Coachmate Lever .45-70',
   davani4010mm: '10mm Davani',
@@ -44,16 +148,17 @@ const WIKI_TITLE_OVERRIDES: Record<string, string> = {
   strandberg10sa: 'Strandberg 10SA Executive',
   arzyna300mag: 'Arzyna .300 Mag Tactical',
   jernberg4570contender: '.45-70 Jernberg Superior',
-  zarza10308: 'Zarza-10 .308',
-  zarza15223: 'Zarza-15 .223',
-  zarza1522lr: 'Zarza-15 .22LR',
+  stenbergtakedownrecurve: 'Stenberg Takedown Recurve Bow',
+  zarza10308: 'ZARZA-10 .308',
+  zarza15223: 'ZARZA-15 .223',
+  zarza1522lr: 'ZARZA-15 .22LR',
   perry308: 'Perry .308',
   quistreaper762x39: 'Quist Reaper 7.62x39',
   hansson3006: 'Hansson .30-06',
   vallgarda375: 'Vallgarda .375',
   forselite300: 'Fors Elite .300',
   johansson450: 'Johansson .450',
-  olssonmodel23: 'Olsson Model 23',
+  olssonmodel23: 'Olsson Model 23 .308',
   malmer7mmmagnum: 'Malmer 7mm Magnum',
   tsurugilrr338: 'Tsurugi LRR .338',
   kotercb65: 'Koter CB-65 Bow',
@@ -65,7 +170,7 @@ const WIKI_TITLE_OVERRIDES: Record<string, string> = {
   '223docent': '.223 Docent',
   '300canningmagnum': '.300 Canning Magnum',
   focoso357: 'Focoso 357',
-  panther44magnum: 'Panther .44 Magnum',
+  panther44magnum: '.44 Panther Magnum',
   rhino454: 'Rhino 454',
   cavershamsteward12g: 'Caversham Steward 12G',
   cacciatore12g: 'Cacciatore 12G',
@@ -82,17 +187,20 @@ const WIKI_TITLE_OVERRIDES: Record<string, string> = {
   alexanderlongbow: 'Alexander Longbow',
   moradimodel1894: 'Moradi Model 1894',
   solokhinmn1890: 'Solokhin MN1890',
-  salzwiesenpark: 'Salzwiesen Park',
-  askiyridgepreserve: 'Askiy Ridge Preserve',
-  torrnansithean: 'Tòrr nan Sithean',
-  intisuyuperu: 'Intisuyu',
-  goodnightranchtexas: 'Goodnight Ranch',
-  stenbergtakedownrecurve: 'Stenberg Takedown Recurve',
-  gopi10ggrand: 'GOPI 10G Grand',
-  hween4590buffalo: 'HWEEN .45-90 Buffalo',
+  gopi10ggrand: 'Gopi 10G Grand',
+  laperriereoutrider3030: 'Laperriere Outrider .30-30',
+  benelhag12g: 'Benelhag 12G',
+  ananthaaction22mag: 'Anantha Action .22 Mag',
+  frost257: 'Frost .257',
+  giddingsssc410coyote: 'Giddings SSC .410 Coyote',
+  alisprecisionshot2506: 'Alis Precision Shot .25-06',
+  joneros17hmr: 'Joneros .17HMR',
+  richardsson500: 'Richardsson .500',
+  cassidycombinationshotgun: 'Cassidy Combination Shotgun',
+  hween4590buffalo: 'HWEEN .45-90 buffalo',
   humphrey10gcoachgun: 'Humphrey 10G Coach Gun',
   maijo4440special: 'Maijo .44-40 Special',
-  dahlercb150: 'Dahler CB-150',
+  dahlerreversedrawcb150: 'Dahler Reverse Draw CB-150',
 };
 
 /**
@@ -127,27 +235,28 @@ const WIKI_TITLE_ALIASES: Record<string, string[]> = {
   johansson450: ['Johansson .450', 'Johansson 450'],
   perry308: ['Perry .308', 'Perry 308'],
   hansson3006: ['Hansson .30-06', 'Hansson 30-06'],
-  zarza10308: ['Zarza-10 .308', 'ZARZA-10 .308'],
-  zarza15223: ['Zarza-15 .223', 'ZARZA-15 .223'],
-  zarza1522lr: ['Zarza-15 .22LR', 'ZARZA-15 .22LR'],
+  zarza10308: ['ZARZA-10 .308', 'Zarza-10 .308'],
+  zarza15223: ['ZARZA-15 .223', 'Zarza-15 .223'],
+  zarza1522lr: ['ZARZA-15 .22LR', 'Zarza-15 .22LR'],
   zaganvarminter22250: ['Zagan Varminter .22-250', 'Zagan Varminter'],
   curman50inline: ['Curman .50 Inline', 'Curman 50 Inline'],
   kullman22h: ['Kullman .22H', 'Kullman 22H'],
   hudzik50caplock: ['Hudzik .50 Caplock', 'Hudzik 50 Caplock'],
-  panther44magnum: ['Panther .44 Magnum', 'Sundberg 454'],
+  panther44magnum: ['.44 Panther Magnum', 'Panther .44 Magnum', 'Sundberg 454'],
+  olssonmodel23: ['Olsson Model 23 .308', 'Olsson Model 23'],
   emeraldcoastaustralia: ['Emerald Coast', 'Emerald Coast Australia'],
   sundarpatannepal: ['Sundarpatan', 'Sundarpatan Nepal'],
   salzwiesenpark: ['Salzwiesen Park', 'Salzwiesen'],
-  askiyridgepreserve: ['Askiy Ridge Preserve', 'Askiy Ridge'],
+  askiyridgehuntingpreserve: ['Askiy Ridge Hunting Preserve', 'Askiy Ridge Preserve', 'Askiy Ridge'],
   torrnansithean: ['Tòrr nan Sithean', 'Torr nan Sithean'],
-  intisuyuperu: ['Intisuyu (Peru)', 'Intisuyu'],
-  goodnightranchtexas: ['Goodnight Ranch (Texas)', 'Goodnight Ranch'],
-  hween4590buffalo: ['HWEEN .45-90 Buffalo', 'HWEEN 45-90 Buffalo', 'HWEEN .45-90'],
+  intisuyuperu: ['Intisuyu', 'Intisuyu (Peru)', 'Peru Hunting Preserve'],
+  goodnightranchtexas: ['Goodnight Ranch', 'Goodnight Ranch (Texas)', 'Texas Hunting Reserve'],
+  hween4590buffalo: ['HWEEN .45-90 buffalo', 'HWEEN .45-90 Buffalo', 'HWEEN .45-90'],
   humphrey10gcoachgun: ['Humphrey 10G Coach Gun', 'Humphrey 10G'],
   maijo4440special: ['Maijo .44-40 Special', 'Maijo .44-40'],
-  gopi10ggrand: ['GOPI 10G Grand', 'GOPI 10G'],
-  stenbergtakedownrecurve: ['Stenberg Takedown Recurve', 'Stenberg Recurve'],
-  dahlercb150: ['Dahler CB-150', 'Dahler CB 150'],
+  gopi10ggrand: ['Gopi 10G Grand', 'GOPI 10G Grand', 'GOPI 10G'],
+  stenbergtakedownrecurve: ['Stenberg Takedown Recurve Bow', 'Stenberg Takedown Recurve', 'Stenberg Recurve'],
+  dahlerreversedrawcb150: ['Dahler Reverse Draw CB-150', 'Dahler CB-150'],
 };
 
 export interface WikiCacheEntry {
@@ -155,12 +264,75 @@ export interface WikiCacheEntry {
   ts: number;
 }
 
+const WEAPON_SLUG_SET = new Set<string>(
+  WEAPONS.flatMap((w) => [slugify(w.name), legacySlugify(w.name)])
+);
+
+const RESERVE_IMAGE_URL_SET = new Set<string>(
+  BASE_RESERVES.map((r) => DEFAULT_WIKI_IMAGES[slugify(r.name)]).filter(Boolean)
+);
+
+const RESERVE_TITLE_SET = new Set<string>(
+  [
+    ...BASE_RESERVES.map((r) => r.name.toLowerCase()),
+    ...BASE_RESERVES.map((r) => (WIKI_TITLE_OVERRIDES[slugify(r.name)] || '').toLowerCase()),
+    ...BASE_RESERVES.flatMap((r) =>
+      (WIKI_TITLE_ALIASES[slugify(r.name)] || []).map((a) => a.toLowerCase())
+    ),
+  ].filter(Boolean)
+);
+
+export function isWeaponSlug(keyOrName: string): boolean {
+  return WEAPON_SLUG_SET.has(keyOrName) || WEAPON_SLUG_SET.has(slugify(keyOrName));
+}
+
+export function isBadWeaponImageUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  if (RESERVE_IMAGE_URL_SET.has(url)) return true;
+  if (/store_item_assets\/steam\/apps\/\d+\/.*(?:header|capsule|library|hero)/i.test(url)) {
+    return true;
+  }
+  return /(?:_logo|hunting_reserve|ranch-icon|NewEngland\.png|Salzwiesen_Park|Intisuyu|Good-night-ranch|Askiy_Ridge|Torr_nan_Sithean|Emerald_Coast|Sundapatan|Layton_lake_district|Hirschfelden|Medved|Vurhonga|ParqueFernando|Yukon|CuatroColinas|SilverRidgePeaks|TeAwaroa|RanchoDelArroyo|Mississippi|Revontuli|DLC|Badge|Class\d+Icon)/i.test(
+    url
+  );
+}
+
+function isBadWeaponPageTitle(title: string | undefined): boolean {
+  if (!title) return false;
+  const low = title.trim().toLowerCase();
+  if (RESERVE_TITLE_SET.has(low)) return true;
+  return /\b(reserve|preserve|national park|game reserve|dlc)\b/i.test(low);
+}
+
+export function sanitizeWikiCache(cache: Record<string, WikiCacheEntry>): {
+  cache: Record<string, WikiCacheEntry>;
+  changed: boolean;
+} {
+  let changed = false;
+  const cleaned: Record<string, WikiCacheEntry> = {};
+  for (const [k, entry] of Object.entries(cache)) {
+    if (
+      isWeaponSlug(k) &&
+      entry &&
+      ((!entry.url && Boolean(DEFAULT_WIKI_IMAGES[k])) || isBadWeaponImageUrl(entry.url))
+    ) {
+      changed = true;
+      continue;
+    }
+    cleaned[k] = entry;
+  }
+  return { cache: cleaned, changed };
+}
+
 export function loadWikiCache(): Record<string, WikiCacheEntry> {
   try {
     const raw = localStorage.getItem(WIKI_CACHE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return typeof parsed === 'object' && parsed ? parsed : {};
+    if (typeof parsed !== 'object' || !parsed) return {};
+    const { cache, changed } = sanitizeWikiCache(parsed as Record<string, WikiCacheEntry>);
+    if (changed) saveWikiCache(cache);
+    return cache;
   } catch {
     return {};
   }
@@ -272,7 +444,7 @@ async function queryWikiTitles(titles: string[]): Promise<Map<string, string>> {
  * Stage 3 fallback: uses MediaWiki generator=search to locate pages even when
  * punctuation, caliber order, or parenthetical tags differ from our catalog name.
  */
-async function searchWikiImage(queryText: string): Promise<string | null> {
+async function searchWikiImage(queryText: string, weaponMode = false): Promise<string | null> {
   const cleanQuery = queryText.replace(/\([^)]*\)/g, '').trim();
   if (!cleanQuery) return null;
   try {
@@ -298,8 +470,9 @@ async function searchWikiImage(queryText: string): Promise<string | null> {
       (a, b) => (a.index ?? 99) - (b.index ?? 99)
     );
     for (const page of pages) {
+      if (weaponMode && isBadWeaponPageTitle(page.title)) continue;
       const url = pickPageImage(page);
-      if (url) return url;
+      if (url && (!weaponMode || !isBadWeaponImageUrl(url))) return url;
     }
     return null;
   } catch {
@@ -319,7 +492,7 @@ export async function fetchWikiImagesBatch(
   onProgress?: (updated: Record<string, WikiCacheEntry>, done: number, total: number) => void,
   opts?: { forceMissingOnly?: boolean }
 ): Promise<Record<string, WikiCacheEntry>> {
-  const cache: Record<string, WikiCacheEntry> = { ...existingCache };
+  const cache: Record<string, WikiCacheEntry> = sanitizeWikiCache({ ...existingCache }).cache;
   const uniqueNames = Array.from(new Set(names));
   const toFetch = uniqueNames.filter((n) => {
     const k = slugify(n);
@@ -362,7 +535,8 @@ export async function fetchWikiImagesBatch(
       chunk.forEach((name) => {
         const sl = slugify(name);
         const primary = getWikiTitle(name);
-        const imgUrl = hits.get(primary) || null;
+        const rawUrl = hits.get(primary) || null;
+        const imgUrl = rawUrl && isWeaponSlug(sl) && isBadWeaponImageUrl(rawUrl) ? null : rawUrl;
         if (imgUrl) {
           cache[sl] = { url: imgUrl, ts: Date.now() };
         } else {
@@ -409,8 +583,12 @@ export async function fetchWikiImagesBatch(
 
     unresolved.forEach((name) => {
       const sl = slugify(name);
+      const weaponMode = isWeaponSlug(sl);
       const al = nameAliases.get(name) || [];
-      const hitUrl = al.map((t) => aliasHits.get(t)).find(Boolean) || null;
+      const hitUrl =
+        al
+          .map((t) => aliasHits.get(t))
+          .find((u) => Boolean(u) && (!weaponMode || !isBadWeaponImageUrl(u))) || null;
       if (hitUrl) {
         cache[sl] = { url: hitUrl, ts: Date.now() };
       } else {
@@ -424,7 +602,12 @@ export async function fetchWikiImagesBatch(
   // Stage 3: generator=search fallback (capped concurrency to stay polite to Fandom API)
   for (const name of stillMissing) {
     const sl = slugify(name);
-    const hitUrl = await searchWikiImage(name);
+    const weaponMode = isWeaponSlug(sl);
+    const searchHit = await searchWikiImage(name, weaponMode);
+    const hitUrl =
+      (searchHit && (!weaponMode || !isBadWeaponImageUrl(searchHit)) ? searchHit : null) ||
+      DEFAULT_WIKI_IMAGES[sl] ||
+      null;
     cache[sl] = { url: hitUrl, ts: Date.now() };
     saveWikiCache(cache);
     onProgress?.({ ...cache }, uniqueNames.length, uniqueNames.length);
@@ -441,11 +624,17 @@ export async function retryMissingWikiImages(
   existingCache: Record<string, WikiCacheEntry>,
   onProgress?: (updated: Record<string, WikiCacheEntry>, done: number, total: number) => void
 ): Promise<{ cache: Record<string, WikiCacheEntry>; found: number; remaining: number }> {
-  const beforeMissing = names.filter((n) => !existingCache[slugify(n)]?.url).length;
+  const hasUrl = (n: string, c: Record<string, WikiCacheEntry>) => {
+    const sl = slugify(n);
+    const cachedUrl = c[sl]?.url;
+    const validCached = cachedUrl && (!isWeaponSlug(sl) || !isBadWeaponImageUrl(cachedUrl));
+    return Boolean(validCached || DEFAULT_WIKI_IMAGES[sl]);
+  };
+  const beforeMissing = names.filter((n) => !hasUrl(n, existingCache)).length;
   const cache = await fetchWikiImagesBatch(names, existingCache, onProgress, {
     forceMissingOnly: true,
   });
-  const afterMissing = names.filter((n) => !cache[slugify(n)]?.url).length;
+  const afterMissing = names.filter((n) => !hasUrl(n, cache)).length;
   return {
     cache,
     found: Math.max(0, beforeMissing - afterMissing),

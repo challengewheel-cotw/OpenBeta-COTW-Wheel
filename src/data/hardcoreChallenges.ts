@@ -58,6 +58,15 @@ export interface AppStrings {
   installIosTitle: string;
   installIosStep1: string;
   installIosStep2: string;
+  installModalTitle: string;
+  installIframeHint: string;
+  installOpenTabBtn: string;
+  installDesktopTitle: string;
+  installDesktopStep: string;
+  installAndroidTitle: string;
+  installAndroidStep: string;
+  installOfflineBtn: string;
+  installOfflineHint: string;
   offlineBanner: string;
   // Hardcore Challenges (18 brutal challenges per language)
   hardcoreChallenges: { id: string; text: string }[];
@@ -119,6 +128,15 @@ export const APP_I18N: Record<Lang, AppStrings> = {
     installIosTitle: 'Auf iPhone / iPad installieren',
     installIosStep1: 'Tippe unten in Safari auf das Teilen-Symbol.',
     installIosStep2: 'Wähle „Zum Home-Bildschirm“ und bestätige.',
+    installModalTitle: 'App installieren & herunterladen',
+    installIframeHint: 'In der eingebetteten Vorschau blockiert der Browser die direkte App-Installation. Öffne die App einmal direkt im eigenen Browser-Tab:',
+    installOpenTabBtn: 'Im Browser-Tab öffnen',
+    installDesktopTitle: 'PC / Mac (Chrome & Edge)',
+    installDesktopStep: 'Klicke rechts in der Adressleiste auf das Installieren-Symbol oder wähle im Menü „App installieren“.',
+    installAndroidTitle: 'Android (Chrome / Edge)',
+    installAndroidStep: 'Tippe im Browser-Menü (⋮) auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+    installOfflineBtn: 'Offline-App (.html) herunterladen',
+    installOfflineHint: 'Lädt die komplette Einzeldatei herunter — läuft offline auf PC, Mac & Android ohne Internet.',
     offlineBanner: 'Offline-Modus aktiv — App & gespeicherte Zeiten funktionieren lokal.',
     hardcoreChallenges: [
       { id: 'hc_one_shot_iron', text: '3 Großwild-Tiere (Klasse 6+) mit jeweils genau 1 Herzschuss über offene Visierung (kein Zielfernrohr) erlegt hast' },
@@ -204,6 +222,15 @@ export const APP_I18N: Record<Lang, AppStrings> = {
     installIosTitle: 'Install on iPhone / iPad',
     installIosStep1: 'Tap the Share button in Safari.',
     installIosStep2: 'Scroll down and tap "Add to Home Screen".',
+    installModalTitle: 'Install & Download App',
+    installIframeHint: 'Browsers block direct app installation inside embedded preview frames. Open the app once in its own browser tab:',
+    installOpenTabBtn: 'Open in Browser Tab',
+    installDesktopTitle: 'PC / Mac (Chrome & Edge)',
+    installDesktopStep: 'Click the install icon in the right side of the address bar or choose "Install app" in the menu.',
+    installAndroidTitle: 'Android (Chrome / Edge)',
+    installAndroidStep: 'Tap the browser menu (⋮) and choose "Install app" or "Add to Home screen".',
+    installOfflineBtn: 'Download Offline App (.html)',
+    installOfflineHint: 'Saves the complete single-file app locally — works on PC, Mac & Android with no internet.',
     offlineBanner: 'Offline mode active — app and saved runs work locally.',
     hardcoreChallenges: [
       { id: 'hc_one_shot_iron', text: 'dropped 3 big-game animals (Class 6+) with 1 heart shot each using open iron sights only' },
@@ -289,6 +316,15 @@ export const APP_I18N: Record<Lang, AppStrings> = {
     installIosTitle: 'Installer sur iPhone / iPad',
     installIosStep1: 'Touchez le bouton Partager dans Safari.',
     installIosStep2: 'Choisissez « Sur l’écran d’accueil ».',
+    installModalTitle: 'Installer & télécharger l’app',
+    installIframeHint: 'Les navigateurs bloquent l’installation directe dans un aperçu intégré. Ouvrez l’app dans son propre onglet :',
+    installOpenTabBtn: 'Ouvrir dans un onglet',
+    installDesktopTitle: 'PC / Mac (Chrome & Edge)',
+    installDesktopStep: 'Cliquez sur l’icône d’installation dans la barre d’adresse ou choisissez « Installer l’application ».',
+    installAndroidTitle: 'Android (Chrome / Edge)',
+    installAndroidStep: 'Ouvrez le menu (⋮) puis touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+    installOfflineBtn: 'Télécharger la version hors ligne (.html)',
+    installOfflineHint: 'Enregistre l’application complète en un fichier — fonctionne hors ligne sans serveur.',
     offlineBanner: 'Mode hors ligne actif — vos données locales sont disponibles.',
     hardcoreChallenges: [
       { id: 'hc_one_shot_iron', text: 'abattu 3 grands gibiers (classe 6+) d’un tir au cœur à mire ouverte uniquement' },
@@ -374,6 +410,15 @@ export const APP_I18N: Record<Lang, AppStrings> = {
     installIosTitle: 'Instalar en iPhone / iPad',
     installIosStep1: 'Toca el botón Compartir en Safari.',
     installIosStep2: 'Pulsa «Añadir a pantalla de inicio».',
+    installModalTitle: 'Instalar y descargar App',
+    installIframeHint: 'Los navegadores bloquean la instalación dentro de marcos integrados. Ábrela una vez en su propia pestaña:',
+    installOpenTabBtn: 'Abrir en nueva pestaña',
+    installDesktopTitle: 'PC / Mac (Chrome y Edge)',
+    installDesktopStep: 'Haz clic en el icono de instalar en la barra de direcciones o elige «Instalar aplicación» en el menú.',
+    installAndroidTitle: 'Android (Chrome / Edge)',
+    installAndroidStep: 'Abre el menú (⋮) y pulsa «Instalar aplicación» o «Añadir a pantalla de inicio».',
+    installOfflineBtn: 'Descargar versión sin conexión (.html)',
+    installOfflineHint: 'Guarda toda la app en un solo archivo — funciona sin internet en PC, Mac y Android.',
     offlineBanner: 'Modo sin conexión activo — tus datos locales funcionan.',
     hardcoreChallenges: [
       { id: 'hc_one_shot_iron', text: 'abatido 3 presas grandes (clase 6+) de un disparo al corazón solo con mira abierta' },
@@ -459,6 +504,15 @@ export const APP_I18N: Record<Lang, AppStrings> = {
     installIosTitle: 'Установка на iPhone / iPad',
     installIosStep1: 'Нажмите кнопку «Поделиться» в Safari.',
     installIosStep2: 'Выберите «На экран „Домой“».',
+    installModalTitle: 'Установка и скачивание',
+    installIframeHint: 'Браузеры блокируют прямую установку внутри встроенного окна. Откройте приложение в отдельной вкладке:',
+    installOpenTabBtn: 'Открыть в отдельной вкладке',
+    installDesktopTitle: 'ПК / Mac (Chrome и Edge)',
+    installDesktopStep: 'Нажмите значок установки в адресной строке или выберите «Установить приложение» в меню.',
+    installAndroidTitle: 'Android (Chrome / Edge)',
+    installAndroidStep: 'Откройте меню (⋮) и выберите «Установить приложение» или «Добавить на гл. экран».',
+    installOfflineBtn: 'Скачать офлайн-версию (.html)',
+    installOfflineHint: 'Сохраняет всё приложение одним файлом — работает без интернета на ПК, Mac и Android.',
     offlineBanner: 'Офлайн-режим — приложение и локальные рекорды доступны.',
     hardcoreChallenges: [
       { id: 'hc_one_shot_iron', text: 'добыли 3 крупных зверя (класс 6+) одним выстрелом в сердце с открытого прицела' },

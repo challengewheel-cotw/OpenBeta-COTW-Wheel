@@ -6,10 +6,11 @@ import {
   TYPE_ACCENTS,
   Weapon,
   WeaponAction,
+  legacySlugify,
   slugify,
 } from '../data/gameData';
 import { CustomImageRecord } from '../utils/imageStore';
-import { WikiCacheEntry } from '../utils/wikiImages';
+import { DEFAULT_WIKI_IMAGES, WikiCacheEntry, isBadWeaponImageUrl } from '../utils/wikiImages';
 
 export type WheelItem =
   | { kind: 'reserve'; data: Reserve }
@@ -31,10 +32,17 @@ export function resolveItemImage(
 ): { url: string | null; source: 'custom' | 'wiki' | 'fallback' } {
   if (item.kind === 'challenge') return { url: null, source: 'fallback' };
   const key = slugify(item.data.name);
-  const custom = customImages[key];
+  const legKey = legacySlugify(item.data.name);
+  const custom = customImages[key] || customImages[legKey];
   if (custom?.url) return { url: custom.url, source: 'custom' };
-  const wiki = wikiCache[key];
-  if (wiki?.url) return { url: wiki.url, source: 'wiki' };
+  const wiki = wikiCache[key] || wikiCache[legKey];
+  if (wiki?.url && (item.kind !== 'weapon' || !isBadWeaponImageUrl(wiki.url))) {
+    return { url: wiki.url, source: 'wiki' };
+  }
+  const def = DEFAULT_WIKI_IMAGES[key] || DEFAULT_WIKI_IMAGES[legKey];
+  if (def && (item.kind !== 'weapon' || !isBadWeaponImageUrl(def))) {
+    return { url: def, source: 'wiki' };
+  }
   return { url: null, source: 'fallback' };
 }
 
@@ -281,19 +289,22 @@ export const CardArt: React.FC<CardArtProps> = ({
   if (item.kind === 'reserve') {
     const reserve = item.data;
     const fallbackBg = BIOME_IMAGES[reserve.biome] || BIOME_IMAGES.f;
+    const isTransparentEmblem =
+      showRemoteOrCustom && source === 'wiki' && /\.(png|webp)(\?|$)/i.test(url!);
     return (
       <div className={`relative h-full w-full overflow-hidden bg-[#121713] ${className}`}>
-        <img
-          src={showRemoteOrCustom ? url! : fallbackBg}
-          alt={reserve.name}
-          referrerPolicy="no-referrer"
-          loading="lazy"
-          draggable={false}
-          onError={() => {
-            if (showRemoteOrCustom) setImgFailed(true);
-          }}
-          className="h-full w-full object-cover select-none"
-        />
+        {(isTransparentEmblem || !showRemoteOrCustom) && (
+          <img
+            src={fallbackBg}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            draggable={false}
+            className={`h-full w-full object-cover select-none ${
+              isTransparentEmblem ? 'scale-105 opacity-75 blur-[1px]' : ''
+            }`}
+          />
+        )}
         <div
           className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${
             showRemoteOrCustom && source === 'custom'
@@ -301,6 +312,23 @@ export const CardArt: React.FC<CardArtProps> = ({
               : BIOME_TINTS[reserve.biome]
           }`}
         />
+        {showRemoteOrCustom && (
+          <img
+            src={url!}
+            alt={reserve.name}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            draggable={false}
+            onError={() => {
+              if (showRemoteOrCustom) setImgFailed(true);
+            }}
+            className={
+              isTransparentEmblem
+                ? 'relative z-10 h-full w-full object-contain p-1.5 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)] select-none'
+                : 'relative z-10 h-full w-full object-cover select-none'
+            }
+          />
+        )}
       </div>
     );
   }

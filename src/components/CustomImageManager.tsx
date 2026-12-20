@@ -85,8 +85,7 @@ export const CustomImageManager: React.FC<CustomImageManagerProps> = ({
     () =>
       catalog.filter((it) => {
         if (it.kind === 'challenge') return false;
-        const sl = slugify(it.data.name);
-        return !customImages[sl]?.url && Boolean(wikiCache[sl]?.url);
+        return resolveItemImage(it, customImages, wikiCache).source === 'wiki';
       }).length,
     [catalog, customImages, wikiCache]
   );

@@ -41,6 +41,7 @@ import {
   saveCustomImageUrl,
 } from './utils/imageStore';
 import {
+  DEFAULT_WIKI_IMAGES,
   WikiCacheEntry,
   clearWikiCache,
   fetchWikiImagesBatch,
@@ -359,18 +360,26 @@ export default function App() {
     }
   }, [view, activeReserves.length, loadIdleWheel, run.reserve, run.weapons.length]);
 
-  // Lightweight background wiki thumbnail fetch on first visit
+  // Lightweight background wiki thumbnail fetch only for items missing both cache and built-in official URLs
   useEffect(() => {
-    const hasAnyCache = Object.keys(wikiCache).length > 0;
-    if (hasAnyCache) return;
-    let cancelled = false;
     const names = [...BASE_RESERVES.map((r) => r.name), ...WEAPONS.map((w) => w.name)];
+    const needsFetch = names.some((n) => {
+      const sl = slugify(n);
+      return !wikiCache[sl]?.url && !DEFAULT_WIKI_IMAGES[sl];
+    });
+    if (!needsFetch) return;
+    let cancelled = false;
     setWikiLoading(true);
-    fetchWikiImagesBatch(names, wikiCache, (updated, done, total) => {
-      if (cancelled) return;
-      setWikiCache(updated);
-      setWikiProgress({ done, total });
-    }).finally(() => {
+    fetchWikiImagesBatch(
+      names,
+      wikiCache,
+      (updated, done, total) => {
+        if (cancelled) return;
+        setWikiCache(updated);
+        setWikiProgress({ done, total });
+      },
+      { forceMissingOnly: true }
+    ).finally(() => {
       if (!cancelled) {
         setWikiLoading(false);
         setWikiProgress(null);
@@ -906,13 +915,7 @@ export default function App() {
               <span className="hidden sm:inline">{a.hardcoreToggle}</span>
             </button>
 
-            <PWAInstallButton
-              label={a.installAppBtn}
-              iosTitle={a.installIosTitle}
-              iosStep1={a.installIosStep1}
-              iosStep2={a.installIosStep2}
-              closeLabel={x.closeBtn}
-            />
+            <PWAInstallButton a={a} closeLabel={x.closeBtn} />
 
             <AuthBar
               profile={profile}
