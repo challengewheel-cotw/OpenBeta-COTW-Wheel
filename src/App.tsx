@@ -93,14 +93,14 @@ const MYTHIC_KEY = 'hcw_mythic_v1';
 
 interface MythicState {
   tokens: number;
-  pitySteps: number; // each step = +0.005%, capped at 30% (pitySteps = 5999)
+  pitySteps: number; // each step = +0.030%, capped at 30%
   totalCompleted: number;
   totalTokensWon: number;
 }
 
 const getMythicChancePct = (pitySteps: number): number => {
   const safeSteps = Math.max(0, Math.floor(pitySteps));
-  return Math.min(30, (1 + safeSteps) * 0.005);
+  return Math.min(30, 0.005 + safeSteps * 0.030);
 };
 
 const formatChance = (pct: number, lang: Lang): string => {
@@ -756,7 +756,7 @@ export default function App() {
       setStagOverlayPreview(false);
       setStagOverlayOpen(true);
     } else {
-      const nextPity = Math.min(5999, mythic.pitySteps + 1);
+      const nextPity = Math.min(1000, mythic.pitySteps + 1);
       const nextChanceText = formatChance(getMythicChancePct(nextPity), lang);
       setMythic((prev) => ({
         ...prev,

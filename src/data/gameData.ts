@@ -39,6 +39,7 @@ export type AnimalCallId =
   | 'moose'
   | 'crocodile'
   | 'tiger'
+  | 'watusi'
   | 'custom';
 
 export interface Reserve {
@@ -104,6 +105,7 @@ export const WEAPON_PACKS: WeaponPack[] = [
   { key: 'wp1', name: 'Weapon Pack 1', category: 'pack' },
   { key: 'wp2', name: 'Weapon Pack 2', category: 'pack' },
   { key: 'wp3', name: 'Weapon Pack 3', category: 'pack' },
+  { key: 'amb', name: 'Ambusher Pack', category: 'pack' },
   { key: 'duck', name: 'Duck and Cover', category: 'pack' },
   { key: 'goose', name: 'Wild Goose Chase Gear', category: 'pack' },
   { key: 'smoke', name: 'Smoking Barrels', category: 'pack' },
@@ -114,6 +116,7 @@ export const WEAPON_PACKS: WeaponPack[] = [
   { key: 'hpp', name: 'Hunter Power Pack', category: 'pack' },
   { key: 'hth', name: 'High Tech Hunting Pack', category: 'pack' },
   { key: 'bear', name: 'Bearclaw Bow', category: 'pack' },
+  { key: 'owp', name: 'Old West Weapon Pack', category: 'pack' },
 ];
 
 export const BASE_RESERVES: Reserve[] = [
@@ -132,6 +135,11 @@ export const BASE_RESERVES: Reserve[] = [
   { id: 'newengland', name: 'New England Mountains', classes: '1-2, 4, 7-8', animalClasses: [1, 2, 4, 7, 8], dlcKey: 'new', biome: 'm', callId: 'moose', regionCode: 'US' },
   { id: 'emerald', name: 'Emerald Coast Australia', classes: '1-6, 8-9', animalClasses: [1, 2, 3, 4, 5, 6, 8, 9], dlcKey: 'eme', biome: 'c', callId: 'crocodile', regionCode: 'AU' },
   { id: 'sundarpatan', name: 'Sundarpatan Nepal', classes: '1-4, 6, 9', animalClasses: [1, 2, 3, 4, 6, 9], dlcKey: 'sun', biome: 'm', callId: 'tiger', regionCode: 'NP' },
+  { id: 'salzwiesen', name: 'Salzwiesen Park', classes: '1-3', animalClasses: [1, 2, 3], dlcKey: 'sal', biome: 'c', callId: 'waterfowl', regionCode: 'DE' },
+  { id: 'askiy', name: 'Askiy Ridge Preserve', classes: '1-2, 4-9', animalClasses: [1, 2, 4, 5, 6, 7, 8, 9], dlcKey: 'ask', biome: 't', callId: 'elk', regionCode: 'CA' },
+  { id: 'torr', name: 'Tòrr nan Sithean', classes: '1, 3-6', animalClasses: [1, 3, 4, 5, 6], dlcKey: 'tor', biome: 'm', callId: 'red_deer', regionCode: 'GB' },
+  { id: 'intisuyu', name: 'Intisuyu (Peru)', classes: '1-9', animalClasses: [1, 2, 3, 4, 5, 6, 7, 8, 9], dlcKey: 'int', biome: 'w', callId: 'tiger', regionCode: 'PE' },
+  { id: 'goodnight', name: 'Goodnight Ranch (Texas)', classes: '1, 3-7, 9', animalClasses: [1, 3, 4, 5, 6, 7, 9], dlcKey: 'gnr', biome: 'd', callId: 'watusi', regionCode: 'US' },
 ];
 
 export const WEAPONS: Weapon[] = [
@@ -176,8 +184,10 @@ export const WEAPONS: Weapon[] = [
   // High Caliber
   { name: 'Strandberg 10SA', type: 'S', classes: '1-8', dlcKey: 'hcw', action: 'semi' },
   { name: 'Arzyna .300 Mag', type: 'G', classes: '6-9', dlcKey: 'hcw', action: 'semi' },
-  { name: 'Moradi Model 1894', type: 'G', classes: '3-6', dlcKey: 'hcw', action: 'lever' },
   { name: 'Jernberg .45-70 (Contender)', type: 'H', classes: '5-8', dlcKey: 'hcw', action: 'break' },
+  // Ambusher Pack
+  { name: 'Moradi Model 1894', type: 'G', classes: '3-8', dlcKey: 'amb', action: 'lever' },
+  { name: 'Stenberg Takedown Recurve', type: 'B', classes: '1-8', dlcKey: 'amb', action: 'recurve' },
   // Modern Rifle Pack
   { name: 'Zarza-10 .308', type: 'G', classes: '4-8', dlcKey: 'mod', action: 'semi' },
   { name: 'Zarza-15 .223', type: 'G', classes: '1-3', dlcKey: 'mod', action: 'semi' },
@@ -208,6 +218,13 @@ export const WEAPONS: Weapon[] = [
   { name: 'Curman .50 Inline', type: 'G', classes: '4-8', dlcKey: 'new', action: 'muzzle' },
   { name: 'Zagan Varminter .22-250', type: 'G', classes: '1-4', dlcKey: 'eme', action: 'bolt' },
   { name: 'Gandhare .577/450', type: 'G', classes: '7-9', dlcKey: 'sun', action: 'break' },
+  { name: 'GOPI 10G Grand', type: 'S', classes: '1-8', dlcKey: 'sal', action: 'break' },
+  // Old West Weapon Pack
+  { name: 'HWEEN .45-90 Buffalo', type: 'G', classes: '4-9', dlcKey: 'owp', action: 'break' },
+  { name: 'Humphrey 10G Coach Gun', type: 'S', classes: '1-9', dlcKey: 'owp', action: 'double' },
+  { name: 'Maijo .44-40 Special', type: 'H', classes: '2-5', dlcKey: 'owp', action: 'revolver' },
+  // Intisuyu weapon
+  { name: 'Dahler CB-150', type: 'A', classes: '1-7', dlcKey: 'int', action: 'crossbow' },
 ];
 
 export const slugify = (s: string): string =>
@@ -424,5 +441,11 @@ export const KILL_ANIMALS: KillAnimal[] = [
   { id: 'saltwater_croc', animalClass: 8, hasGreatOne: false, reserves: 'Emerald Coast Australia', names: { de: 'Leistenkrokodil', en: 'Saltwater Crocodile', fr: 'Crocodile marin', es: 'Cocodrilo marino', ru: 'Гребнистый крокодил' } },
   { id: 'rocky_elk', animalClass: 7, hasGreatOne: false, reserves: 'Silver Ridge Peaks', names: { de: 'Wapiti (Rocky Mountain)', en: 'Rocky Mountain Elk', fr: 'Wapiti des Rocheuses', es: 'Wapití', ru: 'Вапити Скалистых гор' } },
   { id: 'canada_goose', animalClass: 1, hasGreatOne: false, reserves: 'Hirschfelden, Revontuli', names: { de: 'Kanadagans', en: 'Canada Goose', fr: 'Bernache du Canada', es: 'Barnacla canadiense', ru: 'Канадская казарка' } },
+  { id: 'snow_leopard', animalClass: 6, hasGreatOne: false, reserves: 'Sundarpatan Nepal', names: { de: 'Schneeleopard', en: 'Snow Leopard', fr: 'Léopard des neiges', es: 'Leopardo de las nieves', ru: 'Снежный барс (Ирбис)' } },
+  { id: 'barasingha', animalClass: 6, hasGreatOne: false, reserves: 'Sundarpatan Nepal', names: { de: 'Barasingha (Zackenhirsch)', en: 'Barasingha (Swamp Deer)', fr: 'Barasingha (Cerf des marais)', es: 'Barasingha (Ciervo de los pantanos)', ru: 'Барасинга' } },
+  { id: 'chamois', animalClass: 3, hasGreatOne: false, reserves: 'Te Awaroa', names: { de: 'Gämse', en: 'Chamois', fr: 'Chamois', es: 'Rebeco (Gamuza)', ru: 'Серна' } },
+  { id: 'wild_yak', animalClass: 9, hasGreatOne: false, reserves: 'Sundarpatan Nepal', names: { de: 'Wilder Yak', en: 'Wild Yak', fr: 'Yak sauvage', es: 'Yak salvaje', ru: 'Дикий як' } },
+  { id: 'blackbuck', animalClass: 3, hasGreatOne: false, reserves: 'Parque Fernando, Rancho del Arroyo, Goodnight Ranch', names: { de: 'Hirschziegenantilope (Blackbuck)', en: 'Blackbuck', fr: 'Antilope cervicapre', es: 'Antílope negro', ru: 'Гарна (Антилопа)' } },
+  { id: 'scimitar_oryx', animalClass: 6, hasGreatOne: true, reserves: 'Goodnight Ranch (Texas)', names: { de: 'Säbelantilope', en: 'Scimitar-Horned Oryx', fr: 'Oryx dammah', es: 'Órice de cuernos de cimitarra', ru: 'Сахарский орикс' } },
 ];
 

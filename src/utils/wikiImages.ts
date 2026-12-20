@@ -82,6 +82,17 @@ const WIKI_TITLE_OVERRIDES: Record<string, string> = {
   alexanderlongbow: 'Alexander Longbow',
   moradimodel1894: 'Moradi Model 1894',
   solokhinmn1890: 'Solokhin MN1890',
+  salzwiesenpark: 'Salzwiesen Park',
+  askiyridgepreserve: 'Askiy Ridge Preserve',
+  torrnansithean: 'Tòrr nan Sithean',
+  intisuyuperu: 'Intisuyu',
+  goodnightranchtexas: 'Goodnight Ranch',
+  stenbergtakedownrecurve: 'Stenberg Takedown Recurve',
+  gopi10ggrand: 'GOPI 10G Grand',
+  hween4590buffalo: 'HWEEN .45-90 Buffalo',
+  humphrey10gcoachgun: 'Humphrey 10G Coach Gun',
+  maijo4440special: 'Maijo .44-40 Special',
+  dahlercb150: 'Dahler CB-150',
 };
 
 /**
@@ -126,6 +137,17 @@ const WIKI_TITLE_ALIASES: Record<string, string[]> = {
   panther44magnum: ['Panther .44 Magnum', 'Sundberg 454'],
   emeraldcoastaustralia: ['Emerald Coast', 'Emerald Coast Australia'],
   sundarpatannepal: ['Sundarpatan', 'Sundarpatan Nepal'],
+  salzwiesenpark: ['Salzwiesen Park', 'Salzwiesen'],
+  askiyridgepreserve: ['Askiy Ridge Preserve', 'Askiy Ridge'],
+  torrnansithean: ['Tòrr nan Sithean', 'Torr nan Sithean'],
+  intisuyuperu: ['Intisuyu (Peru)', 'Intisuyu'],
+  goodnightranchtexas: ['Goodnight Ranch (Texas)', 'Goodnight Ranch'],
+  hween4590buffalo: ['HWEEN .45-90 Buffalo', 'HWEEN 45-90 Buffalo', 'HWEEN .45-90'],
+  humphrey10gcoachgun: ['Humphrey 10G Coach Gun', 'Humphrey 10G'],
+  maijo4440special: ['Maijo .44-40 Special', 'Maijo .44-40'],
+  gopi10ggrand: ['GOPI 10G Grand', 'GOPI 10G'],
+  stenbergtakedownrecurve: ['Stenberg Takedown Recurve', 'Stenberg Recurve'],
+  dahlercb150: ['Dahler CB-150', 'Dahler CB 150'],
 };
 
 export interface WikiCacheEntry {

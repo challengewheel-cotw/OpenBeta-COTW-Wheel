@@ -916,6 +916,34 @@ class SoundEngine {
         break;
       }
 
+      case 'watusi': {
+        // Deep resonant Ankole-Watusi bovine bellow: long chest roar + trailing low grumble
+        this.playDynamicFormantCall(
+          ctx,
+          now,
+          1.85,
+          [78, 108, 64],
+          [
+            { from: 180, mid: 280, to: 160, q: 2.2, gain: 1.1 },
+            { from: 420, mid: 590, to: 380, q: 2.8, gain: 0.65 },
+            { from: 880, mid: 1150, to: 740, q: 3.2, gain: 0.32 },
+          ],
+          { wave: 'sawtooth', vibratoHz: 7.2, vibratoDepth: 9, raspAmount: 0.65, breathAmount: 0.38, wet: 0.72, volume: 0.38, midAt: 0.35 }
+        );
+        this.playDynamicFormantCall(
+          ctx,
+          now + 1.45,
+          0.55,
+          [84, 68, 52],
+          [
+            { from: 190, mid: 220, to: 150, q: 2.0, gain: 0.8 },
+            { from: 410, mid: 460, to: 320, q: 2.4, gain: 0.4 },
+          ],
+          { wave: 'sawtooth', vibratoHz: 9, vibratoDepth: 6, raspAmount: 0.75, breathAmount: 0.35, wet: 0.6, volume: 0.22 }
+        );
+        break;
+      }
+
       default: {
         // Warm brass hunting horn triad
         [293.66, 369.99, 440].forEach((freq, i) => {
