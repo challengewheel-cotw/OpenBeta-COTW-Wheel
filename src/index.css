@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --canvas: #efeae0;
+  --surface: #fbf8f2;
+  --surface-alt: #e6dfd2;
+  --surface-hover: #ddd4c3;
+  --ink: #1b1e1a;
+  --ink-muted: #5b5f57;
+  --line: rgba(27, 30, 26, 0.12);
+  --brass: #a8711e;
+  --brass-bright: #c5882a;
+  --brass-ink: #ffffff;
+  --ok: #256835;
+  --ok-bg: rgba(37, 104, 53, 0.11);
+  --miss: #a93226;
+  --miss-bg: rgba(169, 50, 38, 0.11);
+  --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.dark {
+  --canvas: #0d120e;
+  --surface: #151c17;
+  --surface-alt: #1c261f;
+  --surface-hover: #243028;
+  --ink: #ece7dc;
+  --ink-muted: #98a299;
+  --line: rgba(212, 162, 76, 0.16);
+  --brass: #d4a24c;
+  --brass-bright: #e5b864;
+  --brass-ink: #101410;
+  --ok: #65c178;
+  --ok-bg: rgba(101, 193, 120, 0.14);
+  --miss: #ec6d61;
+  --miss-bg: rgba(236, 109, 97, 0.14);
+}
+
+[data-mode="hardcore"] {
+  --canvas: #120608;
+  --surface: #1d0b0e;
+  --surface-alt: #281014;
+  --surface-hover: #35151a;
+  --ink: #f4ece7;
+  --ink-muted: #c29e9a;
+  --line: rgba(212, 38, 48, 0.28);
+  --brass: #d42630;
+  --brass-bright: #ef3f49;
+  --brass-ink: #ffffff;
+  --ok: #7bd389;
+  --ok-bg: rgba(123, 211, 137, 0.14);
+  --miss: #ff6b6b;
+  --miss-bg: rgba(255, 107, 107, 0.16);
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  margin: 0;
+  min-height: 100%;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tab {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth focus rings for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(152, 162, 153, 0.28);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 162, 76, 0.5);
+}
+
+@keyframes winnerPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(212, 162, 76, 0.55), 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 28px 6px rgba(212, 162, 76, 0.48), 0 14px 36px -8px rgba(0, 0, 0, 0.72);
+  }
+  100% {
+    box-shadow: 0 0 18px 2px rgba(212, 162, 76, 0.35), 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.wheel-winner {
+  animation: winnerPulse 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes mythicBackdropIn {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 1; }
+}
+
+@keyframes stagShotLeap {
+  0% {
+    transform: translate3d(calc(-50% - 58vw), calc(-50% + 22vh), 0) scale(0.8) rotate(-13deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  39% {
+    /* Apex right in crosshair */
+    transform: translate3d(-50%, calc(-50% - 10vh), 0) scale(1.06) rotate(-4deg);
+    opacity: 1;
+  }
+  44% {
+    /* Brief dramatic hit-stop recoil at moment of impact */
+    transform: translate3d(calc(-50% + 2vw), calc(-50% - 11.5vh), 0) scale(1.09) rotate(4deg);
+    filter: brightness(1.38) contrast(1.08);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(calc(-50% + 7vw), calc(-50% - 2vh), 0) scale(1.04) rotate(13deg);
+    filter: brightness(1.06);
+    opacity: 1;
+  }
+  82% {
+    transform: translate3d(calc(-50% + 16vw), calc(-50% + 20vh), 0) scale(0.95) rotate(24deg);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(-50% + 20vw), calc(-50% + 34vh), 0) scale(0.88) rotate(30deg);
+    opacity: 0;
+  }
+}
+
+@keyframes stagShadowShot {
+  0% { transform: translate3d(calc(-50% - 56vw), 0, 0) scaleX(0.75); opacity: 0; }
+  12% { opacity: 0.55; }
+  42% { transform: translate3d(-50%, 0, 0) scaleX(1.25); opacity: 0.25; }
+  85% { transform: translate3d(calc(-50% + 16vw), 0, 0) scaleX(1.0); opacity: 0.4; }
+  100% { transform: translate3d(calc(-50% + 20vw), 0, 0) scaleX(0.8); opacity: 0; }
+}
+
+@keyframes reticleTrackLock {
+  0% { transform: translate3d(calc(-50% + 24vw), calc(-50% - 26vh), 0) scale(1.75); opacity: 0; }
+  22% { opacity: 0.85; }
+  56% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(1.12); opacity: 0.95; }
+  82% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(0.86); opacity: 1; }
+  94% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(0.92); opacity: 1; }
+  100% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(1.4); opacity: 0; }
+}
+
+@keyframes tracerStreak {
+  0% { transform: rotate(-31deg) scaleX(0); opacity: 0; }
+  18% { transform: rotate(-31deg) scaleX(1); opacity: 1; }
+  100% { transform: rotate(-31deg) scaleX(0.15) translateX(48vw); opacity: 0; }
+}
+
+@keyframes muzzleFlashBurst {
+  0% { transform: scale(0.3); opacity: 0; }
+  20% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes impactShockwave {
+  0% { transform: translate3d(-50%, -50%, 0) scale(0.18); opacity: 1; border-width: 6px; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(3.4); opacity: 0; border-width: 1px; }
+}
+
+@keyframes impactCoreFlash {
+  0% { transform: translate3d(-50%, -50%, 0) scale(0.2); opacity: 0; }
+  18% { transform: translate3d(-50%, -50%, 0) scale(1.3); opacity: 1; }
+  100% { transform: translate3d(-50%, -50%, 0) scale(2.4); opacity: 0; }
+}
+
+@keyframes sparkBurst {
+  0% { transform: rotate(var(--ang)) translateX(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--ang)) translateX(var(--dist)) scale(0.2); opacity: 0; }
+}
+
+@keyframes shotScreenShake {
+  0% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-10px, 7px, 0); }
+  36% { transform: translate3d(9px, -6px, 0); }
+  54% { transform: translate3d(-6px, 4px, 0); }
+  72% { transform: translate3d(4px, -3px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes stagMistDrift {
+  0% { transform: translate3d(-6%, 0, 0); opacity: 0.22; }
+  50% { transform: translate3d(6%, 0, 0); opacity: 0.44; }
+  100% { transform: translate3d(-6%, 0, 0); opacity: 0.22; }
+}
+
+@keyframes stagBannerRise {
+  0% { transform: translate3d(0, 26px, 0) scale(0.95); opacity: 0; }
+  100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+}
+
+@keyframes goldenMoteFloat {
+  0% { transform: translate3d(0, 12px, 0) scale(0.6); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translate3d(18px, -78px, 0) scale(1.1); opacity: 0; }
+}
+
+@keyframes antlerBreath {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(212, 38, 48, 0.35)); }
+  50% { transform: scale(1.028); filter: drop-shadow(0 0 34px rgba(239, 63, 73, 0.6)); }
+}
+
+@keyframes crimsonPulse {
+  0%, 100% { opacity: 0.38; }
+  50% { opacity: 0.62; }
+}
+
+.mythic-backdrop { animation: mythicBackdropIn 0.38s ease-out forwards; }
+.mythic-stag-shot { animation: stagShotLeap 3.4s cubic-bezier(0.28, 0.08, 0.24, 1) forwards; }
+.mythic-stag-shadow { animation: stagShadowShot 3.4s cubic-bezier(0.28, 0.08, 0.24, 1) forwards; }
+.mythic-reticle { animation: reticleTrackLock 1.56s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.mythic-tracer { animation: tracerStreak 0.22s ease-out forwards; }
+.mythic-muzzle { animation: muzzleFlashBurst 0.22s ease-out forwards; }
+.mythic-shockwave { animation: impactShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.mythic-impact-flash { animation: impactCoreFlash 0.4s ease-out forwards; }
+.mythic-spark { animation: sparkBurst 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.mythic-shake { animation: shotScreenShake 0.36s ease-out forwards; }
+.mythic-mist { animation: stagMistDrift 7s ease-in-out infinite; }
+.mythic-banner { animation: stagBannerRise 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.mythic-mote { animation: goldenMoteFloat 2.8s ease-out infinite; }
+.hardcore-antler-glow { animation: antlerBreath 4.6s ease-in-out infinite; }
+.hardcore-ember-vignette { animation: crimsonPulse 5.2s ease-in-out infinite; }
+.pb-safe { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+
+.stag-photo-mask {
+  -webkit-mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 78% at 50% 50%, #000 58%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-winner,
+  .mythic-stag-shot,
+  .mythic-stag-shadow,
+  .mythic-reticle,
+  .mythic-tracer,
+  .mythic-muzzle,
+  .mythic-shockwave,
+  .mythic-impact-flash,
+  .mythic-spark,
+  .mythic-shake,
+  .mythic-mist,
+  .mythic-banner,
+  .mythic-mote,
+  .hardcore-antler-glow,
+  .hardcore-ember-vignette {
+    animation: none !important;
+  }
+  .mythic-stag-shot {
+    opacity: 1 !important;
+    transform: translate3d(-50%, -56%, 0) scale(1) !important;
+  }
+}

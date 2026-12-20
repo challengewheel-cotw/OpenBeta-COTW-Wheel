@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mythischer Hirsch – Sprung & Schuss Animation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #f4efe4;
+      background: radial-gradient(ellipse at 50% 34%, #2d4638 0%, #101913 56%, #070b09 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shake { animation: screenShake 0.36s ease-out forwards; }
+    .moon {
+      position: absolute;
+      top: 9%;
+      left: 50%;
+      width: 300px;
+      height: 300px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(248,224,166,0.34) 0%, rgba(212,162,76,0.12) 48%, transparent 72%);
+      filter: blur(24px);
+      pointer-events: none;
+    }
+    .mountains {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      width: 100%; height: 42vh;
+      opacity: 0.65;
+      pointer-events: none;
+    }
+    .mist {
+      position: absolute;
+      left: -12%; right: -12%; bottom: 12%;
+      height: 150px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(232,224,200,0.24), transparent 68%);
+      filter: blur(26px);
+      animation: mistDrift 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .shadow {
+      position: absolute;
+      left: 50%; bottom: 18%;
+      width: 340px; height: 28px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.72);
+      filter: blur(18px);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .play .shadow { animation: shadowShot 3.4s cubic-bezier(0.28,0.08,0.24,1) forwards; }
+
+    /* Freigestellter Hirsch (PNG ohne schwarzen Rand) */
+    .stag {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: min(470px, 78vw);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .stag img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 18px 32px rgba(0,0,0,0.68));
+      user-select: none;
+    }
+    .play .stag { animation: stagShotLeap 3.4s cubic-bezier(0.28,0.08,0.24,1) forwards; }
+
+    .reticle {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 112px; height: 112px;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 0 12px rgba(239,68,68,0.8));
+    }
+    .play .reticle { animation: reticleLock 1.56s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+    .muzzle {
+      position: absolute;
+      left: -20px; bottom: -30px;
+      width: 220px; height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255,248,200,0.95) 0%, rgba(249,115,22,0.7) 38%, transparent 72%);
+      filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .tracer {
+      position: absolute;
+      left: 2%; bottom: 4%;
+      width: 58vw; height: 3px;
+      transform-origin: left center;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(253,224,71,0.95), #fff);
+      box-shadow: 0 0 16px 4px rgba(250,204,21,0.85);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .impact-wrap {
+      position: absolute;
+      top: 41%; left: 53%;
+      pointer-events: none;
+    }
+    .flash {
+      position: absolute;
+      width: 112px; height: 112px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #fff 0%, #facc15 32%, rgba(220,38,38,0.85) 64%, transparent 78%);
+      opacity: 0;
+    }
+    .shockwave {
+      position: absolute;
+      width: 96px; height: 96px;
+      border-radius: 999px;
+      border: 4px solid rgba(253,230,138,0.95);
+      opacity: 0;
+    }
+    .spark {
+      position: absolute;
+      width: 5px; height: 5px;
+      border-radius: 999px;
+      opacity: 0;
+    }
+    .hit .muzzle { animation: muzzleBurst 0.22s ease-out forwards; }
+    .hit .tracer { animation: tracerFly 0.22s ease-out forwards; }
+    .hit .flash { animation: coreFlash 0.4s ease-out forwards; }
+    .hit .shockwave { animation: shockRing 0.62s cubic-bezier(0.16,1,0.3,1) forwards; }
+    .hit .spark { animation: sparkFly 0.68s cubic-bezier(0.16,1,0.3,1) forwards; }
+
+    .controls {
+      position: relative;
+      z-index: 20;
+      text-align: center;
+      padding: 20px;
+      background: rgba(16,22,18,0.88);
+      border: 1px solid rgba(229,184,100,0.45);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+      max-width: 380px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .controls.hidden { opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.96); }
+    .controls h1 { font-size: 1.5rem; margin-bottom: 8px; color: #f6e7c1; }
+    .controls p { font-size: 0.9rem; color: #cfc9bc; margin-bottom: 16px; line-height: 1.45; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: #d4a24c;
+      color: #101410;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e5b864; }
+
+    @keyframes stagShotLeap {
+      0% { transform: translate3d(calc(-50% - 58vw), calc(-50% + 22vh), 0) scale(0.8) rotate(-13deg); opacity: 0; }
+      8% { opacity: 1; }
+      39% { transform: translate3d(-50%, calc(-50% - 10vh), 0) scale(1.06) rotate(-4deg); opacity: 1; }
+      44% { transform: translate3d(calc(-50% + 2vw), calc(-50% - 11.5vh), 0) scale(1.09) rotate(4deg); filter: brightness(1.38); opacity: 1; }
+      58% { transform: translate3d(calc(-50% + 7vw), calc(-50% - 2vh), 0) scale(1.04) rotate(13deg); filter: brightness(1.06); opacity: 1; }
+      82% { transform: translate3d(calc(-50% + 16vw), calc(-50% + 20vh), 0) scale(0.95) rotate(24deg); opacity: 0.72; }
+      100% { transform: translate3d(calc(-50% + 20vw), calc(-50% + 34vh), 0) scale(0.88) rotate(30deg); opacity: 0; }
+    }
+    @keyframes shadowShot {
+      0% { transform: translate3d(calc(-50% - 56vw), 0, 0) scaleX(0.75); opacity: 0; }
+      12% { opacity: 0.55; }
+      42% { transform: translate3d(-50%, 0, 0) scaleX(1.25); opacity: 0.25; }
+      85% { transform: translate3d(calc(-50% + 16vw), 0, 0) scaleX(1.0); opacity: 0.4; }
+      100% { transform: translate3d(calc(-50% + 20vw), 0, 0) scaleX(0.8); opacity: 0; }
+    }
+    @keyframes reticleLock {
+      0% { transform: translate3d(calc(-50% + 24vw), calc(-50% - 26vh), 0) scale(1.75); opacity: 0; }
+      22% { opacity: 0.85; }
+      56% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(1.12); opacity: 0.95; }
+      82% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(0.86); opacity: 1; }
+      94% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(0.92); opacity: 1; }
+      100% { transform: translate3d(-50%, calc(-50% - 9vh), 0) scale(1.4); opacity: 0; }
+    }
+    @keyframes tracerFly {
+      0% { transform: rotate(-31deg) scaleX(0); opacity: 0; }
+      18% { transform: rotate(-31deg) scaleX(1); opacity: 1; }
+      100% { transform: rotate(-31deg) scaleX(0.15) translateX(48vw); opacity: 0; }
+    }
+    @keyframes muzzleBurst {
+      0% { transform: scale(0.3); opacity: 0; }
+      20% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    @keyframes coreFlash {
+      0% { transform: translate3d(-50%,-50%,0) scale(0.2); opacity: 0; }
+      18% { transform: translate3d(-50%,-50%,0) scale(1.3); opacity: 1; }
+      100% { transform: translate3d(-50%,-50%,0) scale(2.4); opacity: 0; }
+    }
+    @keyframes shockRing {
+      0% { transform: translate3d(-50%,-50%,0) scale(0.18); opacity: 1; border-width: 6px; }
+      100% { transform: translate3d(-50%,-50%,0) scale(3.4); opacity: 0; border-width: 1px; }
+    }
+    @keyframes sparkFly {
+      0% { transform: rotate(var(--ang)) translateX(0) scale(1); opacity: 1; }
+      100% { transform: rotate(var(--ang)) translateX(var(--dist)) scale(0.2); opacity: 0; }
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0,0,0); }
+      18% { transform: translate3d(-10px, 7px, 0); }
+      36% { transform: translate3d(9px, -6px, 0); }
+      54% { transform: translate3d(-6px, 4px, 0); }
+      72% { transform: translate3d(4px, -3px, 0); }
+    }
+    @keyframes mistDrift {
+      0%, 100% { transform: translate3d(-6%,0,0); opacity: 0.22; }
+      50% { transform: translate3d(6%,0,0); opacity: 0.44; }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage">
+    <div class="moon"></div>
+    <svg class="mountains" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path d="M0 230 L160 150 L290 198 L450 112 L620 185 L790 95 L980 170 L1140 120 L1290 180 L1440 135 L1440 320 L0 320 Z" fill="#16221b"/>
+      <path d="M0 268 Q240 222 480 250 T960 245 T1440 264 L1440 320 L0 320 Z" fill="#0d1510"/>
+    </svg>
+    <div class="mist"></div>
+    <div class="shadow"></div>
+
+    <!-- Transparentes Cutout-PNG ohne schwarzen Rand (liegt als ./mythic_stag_cutout.png im selben Ordner) -->
+    <div class="stag">
+      <img src="./mythic_stag_cutout.png" alt="Springender Rothirsch" />
+    </div>
+
+    <div class="reticle">
+      <svg viewBox="0 0 120 120" width="112" height="112">
+        <circle cx="60" cy="60" r="44" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="18 10"/>
+        <circle cx="60" cy="60" r="24" fill="none" stroke="#facc15" stroke-width="1.6"/>
+        <line x1="60" y1="4" x2="60" y2="38" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="60" y1="82" x2="60" y2="116" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="4" y1="60" x2="38" y2="60" stroke="#fef08a" stroke-width="2.2"/>
+        <line x1="82" y1="60" x2="116" y2="60" stroke="#fef08a" stroke-width="2.2"/>
+        <circle cx="60" cy="60" r="4" fill="#ef4444"/>
+      </svg>
+    </div>
+
+    <div class="muzzle"></div>
+    <div class="tracer"></div>
+    <div id="impact" class="impact-wrap">
+      <div class="flash"></div>
+      <div class="shockwave"></div>
+    </div>
+
+    <div id="panel" class="controls">
+      <h1>Mythisches Token</h1>
+      <p>Drücke auf Start: Der Hirsch springt durch das Bild, das Fadenkreuz erfasst ihn und trifft ihn mitten in der Luft.</p>
+      <button id="playBtn" class="btn">Animation starten</button>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const panel = document.getElementById('panel');
+    const playBtn = document.getElementById('playBtn');
+    const impact = document.getElementById('impact');
+
+    // Funken vorbereiten
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.style.setProperty('--ang', `${i * 20 + (i % 3) * 4}deg`);
+      s.style.setProperty('--dist', `${76 + (i % 4) * 34}px`);
+      const color = i % 3 === 0 ? '#ef4444' : i % 3 === 1 ? '#facc15' : '#fff2cf';
+      s.style.background = color;
+      s.style.boxShadow = `0 0 10px ${color}`;
+      impact.appendChild(s);
+    }
+
+    function playMagnumShot() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const len = ctx.sampleRate * 1.4;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(30, now + 0.24);
+      og.gain.setValueAtTime(0.6, now);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(og).connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.32);
+
+      const n = ctx.createBufferSource();
+      n.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(2600, now);
+      lp.frequency.exponentialRampToValueAtTime(160, now + 1.1);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.55, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
+      n.connect(lp).connect(ng).connect(ctx.destination);
+      n.start(now); n.stop(now + 1.25);
+    }
+
+    function triggerAnimation() {
+      stage.classList.remove('play', 'hit', 'shake');
+      panel.classList.add('hidden');
+      void stage.offsetWidth;
+      stage.classList.add('play');
+
+      setTimeout(() => {
+        stage.classList.add('hit', 'shake');
+        playMagnumShot();
+      }, 1420);
+
+      setTimeout(() => {
+        playBtn.textContent = 'Nochmal abspielen';
+        panel.classList.remove('hidden');
+      }, 3000);
+    }
+
+    playBtn.addEventListener('click', triggerAnimation);
+  </script>
+</body>
+</html>

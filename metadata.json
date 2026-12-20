@@ -1,0 +1,6 @@
+{
+  "name": "theHunter Challenge-Rad",
+  "description": "Interactive multilingual challenge wheel for theHunter: Call of the Wild with smooth 3D drag-wheel physics, animal call audio, smart class-replacement logic, DLC armory, and custom original image manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
