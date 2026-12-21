@@ -42,6 +42,7 @@ export type AnimalCallId =
   | 'beaver'
   | 'jaguar'
   | 'watusi'
+  | 'wild_boar'
   | 'custom';
 
 export interface Reserve {
@@ -62,6 +63,8 @@ export interface Weapon {
   classes: string; // e.g. "4-8"
   dlcKey: string; // '' = base game
   action: WeaponAction;
+  isVariant?: boolean;
+  baseModel?: string;
 }
 
 export interface WeaponPack {
@@ -240,6 +243,58 @@ export const WEAPONS: Weapon[] = [
   { name: 'Maijo .44-40 Special', type: 'H', classes: '2-5', dlcKey: 'owp', action: 'revolver' },
   // Intisuyu weapon
   { name: 'Dahler Reverse Draw CB-150', type: 'A', classes: '1-7', dlcKey: 'int', action: 'crossbow' },
+  // Verified Free, Mission & Named Cosmetic Variants (Stand 21.12.2026)
+  { name: 'Sundberg 454', type: 'H', classes: '4-9', dlcKey: '', action: 'revolver', isVariant: true, baseModel: 'Rhino 454' },
+  { name: '7mm Empress Magnum', type: 'G', classes: '5-8', dlcKey: '', action: 'break', isVariant: true, baseModel: '7mm Regent Magnum' },
+  { name: 'Caversham Steward 12G Gamekeeper', type: 'S', classes: '1-8', dlcKey: '', action: 'double', isVariant: true, baseModel: 'Caversham Steward 12G' },
+  { name: "Grankin's Shotgun", type: 'S', classes: '1-8', dlcKey: 'med', action: 'double', isVariant: true, baseModel: 'Caversham Steward 12G' },
+  { name: 'King 470DB Apex', type: 'G', classes: '7-9', dlcKey: 'vur', action: 'double', isVariant: true, baseModel: 'King 470DB' },
+  { name: '.300 Canning Magnum Marches', type: 'G', classes: '6-9', dlcKey: 'yuk', action: 'bolt', isVariant: true, baseModel: '.300 Canning Magnum' },
+  { name: 'Mårtensson 6.5mm Rayo', type: 'G', classes: '3-6', dlcKey: 'cua', action: 'bolt', isVariant: true, baseModel: 'Mårtensson 6.5mm' },
+  { name: 'Mårtensson 6.5mm Lightning', type: 'G', classes: '3-6', dlcKey: 'cua', action: 'bolt', isVariant: true, baseModel: 'Mårtensson 6.5mm' },
+  { name: 'F.L. Sporter .303 Laminated', type: 'G', classes: '4-7', dlcKey: 'awa', action: 'bolt', isVariant: true, baseModel: 'F.L. Sporter .303' },
+  { name: 'F.L. Sporter .303 Polymer', type: 'G', classes: '4-7', dlcKey: 'awa', action: 'bolt', isVariant: true, baseModel: 'F.L. Sporter .303' },
+  { name: 'Solokhin MN1890 Defense Line', type: 'G', classes: '4-7', dlcKey: 'wp2', action: 'bolt', isVariant: true, baseModel: 'Solokhin MN1890' },
+  { name: 'Solokhin MN1890 Frontline', type: 'G', classes: '4-7', dlcKey: 'wp2', action: 'bolt', isVariant: true, baseModel: 'Solokhin MN1890' },
+  { name: 'M1 Iwaniec Collection', type: 'G', classes: '4-8', dlcKey: 'smoke', action: 'semi', isVariant: true, baseModel: 'M1 Iwaniec' },
+  { name: 'M1 Iwaniec Reserve', type: 'G', classes: '4-8', dlcKey: 'smoke', action: 'semi', isVariant: true, baseModel: 'M1 Iwaniec' },
+  { name: 'Hudzik .50 Caplock Luna', type: 'G', classes: '4-8', dlcKey: 'smoke', action: 'muzzle', isVariant: true, baseModel: 'Hudzik .50 Caplock' },
+  { name: 'Hudzik .50 Caplock Sol', type: 'G', classes: '4-8', dlcKey: 'smoke', action: 'muzzle', isVariant: true, baseModel: 'Hudzik .50 Caplock' },
+  { name: 'Miller Model 1891 Deputy', type: 'S', classes: '1-8', dlcKey: 'smoke', action: 'lever', isVariant: true, baseModel: 'Miller Model 1891 (10G)' },
+  { name: 'Miller Model 1891 Sheriff', type: 'S', classes: '1-8', dlcKey: 'smoke', action: 'lever', isVariant: true, baseModel: 'Miller Model 1891 (10G)' },
+  { name: 'ZARZA-10 .308 Stalker', type: 'G', classes: '4-8', dlcKey: 'mod', action: 'semi', isVariant: true, baseModel: 'Zarza-10 .308' },
+  { name: 'ZARZA-15 .223 Ambusher', type: 'G', classes: '1-3', dlcKey: 'mod', action: 'semi', isVariant: true, baseModel: 'Zarza-15 .223' },
+  { name: 'ZARZA-15 .22LR Predator', type: 'G', classes: '1-2', dlcKey: 'mod', action: 'semi', isVariant: true, baseModel: 'Zarza-15 .22LR' },
+  { name: 'R.Cuomo .243 Champion', type: 'H', classes: '2-6', dlcKey: 'ass', action: 'break', isVariant: true, baseModel: 'R.Cuomo .243' },
+  { name: 'Rolleston .45 Frontier', type: 'H', classes: '2-4', dlcKey: 'ass', action: 'revolver', isVariant: true, baseModel: 'Rolleston .45 Colt' },
+  { name: 'Davani 10mm G4LS', type: 'H', classes: '2-4', dlcKey: 'ass', action: 'pistol', isVariant: true, baseModel: 'Davani 40 (10 mm)' },
+  { name: 'Virant .22LR Klasika', type: 'G', classes: '1-2', dlcKey: 'wp1', action: 'semi', isVariant: true, baseModel: 'Virant .22LR' },
+  { name: 'Houyi Recurve Hidden Dragon', type: 'B', classes: '1-8', dlcKey: 'wp1', action: 'recurve', isVariant: true, baseModel: 'Houyi Recurve' },
+  { name: 'Houyi Recurve Moonlight', type: 'B', classes: '1-8', dlcKey: 'wp1', action: 'recurve', isVariant: true, baseModel: 'Houyi Recurve' },
+  { name: 'Houyi Recurve Snakeskin', type: 'B', classes: '1-8', dlcKey: 'wp1', action: 'recurve', isVariant: true, baseModel: 'Houyi Recurve' },
+  { name: 'CrossPoint CB-165 Arctic', type: 'A', classes: '1-9', dlcKey: 'wp1', action: 'crossbow', isVariant: true, baseModel: 'CrossPoint CB 165' },
+  { name: 'CrossPoint CB-165 Dark Star', type: 'A', classes: '1-9', dlcKey: 'wp1', action: 'crossbow', isVariant: true, baseModel: 'CrossPoint CB 165' },
+  { name: 'CrossPoint CB-165 Warden', type: 'A', classes: '1-9', dlcKey: 'wp1', action: 'crossbow', isVariant: true, baseModel: 'CrossPoint CB 165' },
+  { name: 'Mangiafico 410/45 Muertos', type: 'H', classes: '1-4', dlcKey: 'wp2', action: 'revolver', isVariant: true, baseModel: 'Mangiafico 410/45 Colt' },
+  { name: 'Mangiafico 410/45 Polished Steel', type: 'H', classes: '1-4', dlcKey: 'wp2', action: 'revolver', isVariant: true, baseModel: 'Mangiafico 410/45 Colt' },
+  { name: 'Grelck Drilling Carbon Fiber', type: 'S', classes: '1-8', dlcKey: 'wp2', action: 'double', isVariant: true, baseModel: 'Grelck Drilling' },
+  { name: 'Grelck Drilling Select', type: 'S', classes: '1-8', dlcKey: 'wp2', action: 'double', isVariant: true, baseModel: 'Grelck Drilling' },
+  { name: 'Andersson .22LR Defender', type: 'H', classes: '1-2', dlcKey: 'wp3', action: 'pistol', isVariant: true, baseModel: 'Andersson .22LR' },
+  { name: 'Andersson .22LR Marksman', type: 'H', classes: '1-2', dlcKey: 'wp3', action: 'pistol', isVariant: true, baseModel: 'Andersson .22LR' },
+  { name: 'Eckers .30-06 Elegance', type: 'G', classes: '4-8', dlcKey: 'wp3', action: 'bolt', isVariant: true, baseModel: 'Eckers .30-06' },
+  { name: 'Eckers .30-06 Eminence', type: 'G', classes: '4-8', dlcKey: 'wp3', action: 'bolt', isVariant: true, baseModel: 'Eckers .30-06' },
+  { name: 'Nordin 20SA Artisan', type: 'S', classes: '1-6', dlcKey: 'duck', action: 'semi', isVariant: true, baseModel: 'Nordin 20SA' },
+  { name: 'Nordin 20SA Clandestine', type: 'S', classes: '1-6', dlcKey: 'duck', action: 'semi', isVariant: true, baseModel: 'Nordin 20SA' },
+  { name: 'Strecker SxS 20G Fiona', type: 'S', classes: '1-6', dlcKey: 'goose', action: 'double', isVariant: true, baseModel: 'Strecker SxS 20G' },
+  { name: 'Strecker SxS 20G Hazel', type: 'S', classes: '1-6', dlcKey: 'goose', action: 'double', isVariant: true, baseModel: 'Strecker SxS 20G' },
+  { name: 'Strecker SxS 20G Raven', type: 'S', classes: '1-6', dlcKey: 'goose', action: 'double', isVariant: true, baseModel: 'Strecker SxS 20G' },
+  { name: 'Koter CB-65 Hephaestus', type: 'B', classes: '1-8', dlcKey: 'hth', action: 'compound', isVariant: true, baseModel: 'Koter CB 65' },
+  { name: 'Alexander Longbow Ash', type: 'B', classes: '1-8', dlcKey: 'sil', action: 'recurve', isVariant: true, baseModel: 'Alexander Longbow' },
+  { name: 'Alexander Longbow Rough', type: 'B', classes: '1-8', dlcKey: 'sil', action: 'recurve', isVariant: true, baseModel: 'Alexander Longbow' },
+  { name: 'Couso Model 1897 Ranchero', type: 'S', classes: '1-6', dlcKey: 'ran', action: 'pump', isVariant: true, baseModel: 'Couso Model 1897' },
+  { name: 'Couso Model 1897 Soldado', type: 'S', classes: '1-6', dlcKey: 'ran', action: 'pump', isVariant: true, baseModel: 'Couso Model 1897' },
+  { name: 'Kullman .22H Hornet', type: 'G', classes: '1-3', dlcKey: 'mis', action: 'bolt', isVariant: true, baseModel: 'Kullman .22H' },
+  { name: 'Kullman .22H Yellowjacket', type: 'G', classes: '1-3', dlcKey: 'mis', action: 'bolt', isVariant: true, baseModel: 'Kullman .22H' },
 ];
 
 export const slugify = (s: string): string =>

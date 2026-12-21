@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { RotateCcw, Sparkles, X } from 'lucide-react';
 import mythicStagCutout from '../assets/images/mythic_stag_cutout.png';
+import mythicBoarCutout from '../assets/images/mythic_boar_cutout.png';
 import { ExtraTranslations } from '../data/extraI18n';
 import { soundEngine } from '../utils/audio';
 
 interface MythicStagOverlayProps {
   open: boolean;
   isPreview?: boolean;
+  hardcoreMode?: boolean;
   x: ExtraTranslations;
   onClose: () => void;
   onRedeemNow?: () => void;
@@ -31,6 +33,7 @@ const MOTES = [
 export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
   open,
   isPreview = false,
+  hardcoreMode = false,
   x,
   onClose,
   onRedeemNow,
@@ -49,7 +52,7 @@ export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
     setImpact(false);
     setShowBanner(false);
     soundEngine.ensureContext();
-    soundEngine.playFlagshipCall('red_deer');
+    soundEngine.playFlagshipCall(hardcoreMode ? 'wild_boar' : 'red_deer');
 
     // Mid-air magnum shot fired right as the stag reaches apex inside the crosshair
     const shotTimer = window.setTimeout(() => {
@@ -70,16 +73,23 @@ export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
       window.clearTimeout(bannerTimer);
       window.removeEventListener('keydown', onKey);
     };
-  }, [open, runId, onClose]);
+  }, [open, runId, hardcoreMode, onClose]);
 
   if (!open) return null;
+
+  const activeTitle = hardcoreMode ? x.mythicBoarTitle : x.mythicTitle;
+  const activeWinCopy = hardcoreMode ? x.mythicBoarRollWin : x.mythicRollWin;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={x.mythicTitle}
-      className="mythic-backdrop fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_36%,rgba(54,84,68,0.62),rgba(16,24,20,0.92)_58%,rgba(7,11,9,0.98)_100%)] backdrop-blur-sm"
+      aria-label={activeTitle}
+      className={`mythic-backdrop fixed inset-0 z-[120] flex items-center justify-center overflow-hidden backdrop-blur-sm ${
+        hardcoreMode
+          ? 'bg-[radial-gradient(ellipse_at_50%_36%,rgba(128,22,28,0.68),rgba(26,8,10,0.94)_58%,rgba(10,3,4,0.99)_100%)]'
+          : 'bg-[radial-gradient(ellipse_at_50%_36%,rgba(54,84,68,0.62),rgba(16,24,20,0.92)_58%,rgba(7,11,9,0.98)_100%)]'
+      }`}
     >
       <div
         key={runId}
@@ -153,15 +163,19 @@ export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
           className="mythic-stag-shadow pointer-events-none absolute bottom-[18%] left-1/2 h-8 w-[340px] rounded-full bg-black/75 blur-xl"
         />
 
-        {/* TRUE TRANSPARENT PNG cutout — ZERO black background box, real fur & antlers */}
+        {/* Leaping Stag (Normal) OR charging Wild Boar (Hardcore, flipped horizontally to charge left-to-right) */}
         <div
           aria-hidden="true"
           className="mythic-stag-shot pointer-events-none absolute top-1/2 left-1/2 w-[min(470px,78vw)]"
         >
           <img
-            src={mythicStagCutout}
+            src={hardcoreMode ? mythicBoarCutout : mythicStagCutout}
             alt=""
-            className="block h-auto w-full select-none object-contain drop-shadow-[0_18px_32px_rgba(0,0,0,0.68)]"
+            className={`block h-auto w-full select-none object-contain ${
+              hardcoreMode
+                ? '-scale-x-100 drop-shadow-[0_18px_36px_rgba(212,38,48,0.52)]'
+                : 'drop-shadow-[0_18px_32px_rgba(0,0,0,0.68)]'
+            }`}
           />
         </div>
 
@@ -230,13 +244,13 @@ export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
               <Sparkles className="h-6 w-6" />
             </div>
             <p className="mt-3 text-xs font-semibold tracking-[0.2em] text-[#e5b864] uppercase">
-              {isPreview ? x.mythicPreviewBtn : '0,005% → 30%'}
+              {isPreview ? x.mythicPreviewBtn : '0,500 % → 50,000 %'}
             </p>
             <h2 className="font-display mt-1 text-3xl font-bold tracking-tight text-[#f7f2e8] sm:text-4xl">
-              {x.mythicTitle}
+              {activeTitle}
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[#d7d2c6]">
-              {x.mythicRollWin}
+              {activeWinCopy}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -247,7 +261,7 @@ export const MythicStagOverlay: React.FC<MythicStagOverlayProps> = ({
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#d4a24c] px-5 py-2.5 text-sm font-bold text-[#101410] transition-colors hover:bg-[#e5b864]"
                 >
                   <Sparkles className="h-4 w-4" />
-                  {x.redeemTokenBtn}
+                  {x.invOpenBtn}
                 </button>
               )}
               <button

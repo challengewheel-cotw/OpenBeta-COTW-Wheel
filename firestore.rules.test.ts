@@ -1,0 +1,182 @@
+/**
+ * Payload-First Security Rules Test Matrix for theHunter Challenge Wheel Multiplayer.
+ * Run against Firebase Local Emulator Suite when @firebase/rules-unit-testing is available:
+ *   firebase emulators:exec --only firestore "npx tsx firestore.rules.test.ts"
+ */
+
+export interface AdversarialCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  auth: { uid: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_CASES: AdversarialCase[] = [
+  {
+    id: 1,
+    name: 'Identity Spoofing on Bingo room create',
+    operation: 'create',
+    path: 'bingoRooms/BNG-1001',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      roomId: 'BNG-1001',
+      hostUid: 'victim_uid',
+      seed: 'COTW-AAAA-BBBB',
+      diff: 'all',
+      cat: 'all',
+      freeCenter: true,
+      status: 'waiting',
+      winnerUid: '',
+      winnerName: '',
+      winnerTimeMs: 0,
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Unverified email write blocked',
+    operation: 'create',
+    path: 'bingoRooms/BNG-1002',
+    auth: { uid: 'attacker_uid', email_verified: false },
+    payload: {
+      roomId: 'BNG-1002',
+      hostUid: 'attacker_uid',
+      seed: 'COTW-AAAA-BBBB',
+      diff: 'all',
+      cat: 'all',
+      freeCenter: true,
+      status: 'waiting',
+      winnerUid: '',
+      winnerName: '',
+      winnerTimeMs: 0,
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Shadow/Ghost field injection rejected',
+    operation: 'create',
+    path: 'bingoRooms/BNG-1003',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      roomId: 'BNG-1003',
+      hostUid: 'attacker_uid',
+      seed: 'COTW-AAAA-BBBB',
+      diff: 'all',
+      cat: 'all',
+      freeCenter: true,
+      status: 'waiting',
+      winnerUid: '',
+      winnerName: '',
+      winnerTimeMs: 0,
+      isAdmin: true,
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'ID Poisoning oversized room ID',
+    operation: 'create',
+    path: `bingoRooms/${'A'.repeat(200)}`,
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { roomId: 'A'.repeat(200), hostUid: 'attacker_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Orphaned player create without parent room',
+    operation: 'create',
+    path: 'bingoRooms/NON-EXIST/players/attacker_uid',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      playerUid: 'attacker_uid',
+      roomId: 'NON-EXIST',
+      displayName: 'Ghost',
+      checkedCount: 0,
+      linesCount: 0,
+      isBlackout: false,
+      finishedAtMs: 0,
+      status: 'playing',
+      createdAt: 'REQUEST_TIME',
+      updatedAt: 'REQUEST_TIME',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Cross-player progress sabotage',
+    operation: 'update',
+    path: 'bingoRooms/BNG-1001/players/victim_uid',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { checkedCount: 0, linesCount: 0, updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Value poisoning checkedCount > 25',
+    operation: 'update',
+    path: 'bingoRooms/BNG-1001/players/attacker_uid',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { checkedCount: 999, updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Timestamp forgery on Rogue room create',
+    operation: 'create',
+    path: 'rogueRooms/RGL-2001',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: {
+      roomId: 'RGL-2001',
+      hostUid: 'attacker_uid',
+      difficulty: 'standard',
+      status: 'waiting',
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Terminal state overwrite of winnerUid',
+    operation: 'update',
+    path: 'bingoRooms/BNG-1001',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { winnerUid: 'attacker_uid', status: 'finished', updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Blanket list scraping of all Bingo rooms',
+    operation: 'list',
+    path: 'bingoRooms',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Non-member listing Roguelike room roster',
+    operation: 'list',
+    path: 'rogueRooms/RGL-2001/players',
+    auth: { uid: 'outsider_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Score poisoning exceeding maximum bound',
+    operation: 'update',
+    path: 'rogueRooms/RGL-2001/players/attacker_uid',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { score: 99999999, updatedAt: 'REQUEST_TIME' },
+    expected: 'PERMISSION_DENIED',
+  },
+];

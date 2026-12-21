@@ -1,13 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Backpack,
+  BookOpen,
   Crosshair,
   Dices,
   FastForward,
   Flame,
+  Grid3x3,
   Image as ImageIcon,
+  LayoutDashboard,
+  Menu,
   Moon,
   Package,
   RotateCcw,
+  Skull,
   Square,
   Sun,
   Trophy,
@@ -59,11 +65,19 @@ import {
   KillTier,
 } from './components/KillCounterPanel';
 import { MythicStagOverlay } from './components/MythicStagOverlay';
-import { TokenWeaponPicker } from './components/TokenWeaponPicker';
+import { InventoryPanel } from './components/InventoryPanel';
+import { BingoPanel } from './components/BingoPanel';
+import { RoguelikePanel } from './components/RoguelikePanel';
+import { BingoCategory, BingoDifficulty } from './data/bingoData';
+import { MODES_I18N } from './data/modesI18n';
 import { LeaderboardPanel } from './components/LeaderboardPanel';
 import { AuthBar } from './components/AuthBar';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { SidebarDrawer } from './components/SidebarDrawer';
+import { DashboardPanel } from './components/DashboardPanel';
+import { SpeciesGuidePanel } from './components/SpeciesGuidePanel';
+import { SPECIES_GUIDE } from './data/speciesGuide';
 import { APP_I18N } from './data/hardcoreChallenges';
 import {
   HunterProfile,
@@ -74,7 +88,7 @@ import {
   saveSpeedrunEntries,
 } from './utils/leaderboardStore';
 
-type ViewMode = 'wheel' | 'leaderboard' | 'kills' | 'armory' | 'images';
+type ViewMode = 'dashboard' | 'wheel' | 'bingo' | 'roguelike' | 'inventory' | 'species' | 'kills' | 'leaderboard' | 'armory' | 'images';
 
 interface RunState {
   reserve: Reserve | null;
@@ -91,17 +105,26 @@ interface RunState {
 const STORAGE_KEY = 'hcw_settings_v4';
 const KILLS_KEY = 'hcw_kills_v1';
 const MYTHIC_KEY = 'hcw_mythic_v1';
+const TEST_TOKEN_GRANT_KEY = 'hcw_test_token_granted_v1';
+
+// Exact integer milli-percent math (zero floating-point drift):
+// 500 = 0.500%, 320 = +0.320% (Normal), 800 = +0.800% (Hardcore), 49500 max bonus => 50000 = 50.000%
+const BASE_MILLI_PCT = 500;
+const NORMAL_STEP_MILLI_PCT = 320;
+const HARDCORE_STEP_MILLI_PCT = 800;
+const MAX_BONUS_MILLI_PCT = 49500;
+const MAX_CHANCE_PCT = (BASE_MILLI_PCT + MAX_BONUS_MILLI_PCT) / 1000; // 50.000%
 
 interface MythicState {
   tokens: number;
-  pitySteps: number; // each step = +0.030%, capped at 30%
+  bonusMilliPct: number; // integer 0..49500 (thousandths of a percent)
   totalCompleted: number;
   totalTokensWon: number;
 }
 
-const getMythicChancePct = (pitySteps: number): number => {
-  const safeSteps = Math.max(0, Math.floor(pitySteps));
-  return Math.min(30, 0.005 + safeSteps * 0.030);
+const getMythicChancePct = (bonusMilliPct: number): number => {
+  const safeBonus = Math.min(MAX_BONUS_MILLI_PCT, Math.max(0, Math.round(bonusMilliPct)));
+  return Math.min(MAX_CHANCE_PCT, (BASE_MILLI_PCT + safeBonus) / 1000);
 };
 
 const formatChance = (pct: number, lang: Lang): string => {
@@ -109,26 +132,51 @@ const formatChance = (pct: number, lang: Lang): string => {
   return lang === 'en' ? `${raw}%` : `${raw.replace('.', ',')} %`;
 };
 
-function loadMythic(): MythicState {
+function loadMythic(): { state: MythicState; grantedTestToken: boolean } {
   const defaults: MythicState = {
     tokens: 0,
-    pitySteps: 0,
+    bonusMilliPct: 0,
     totalCompleted: 0,
     totalTokensWon: 0,
   };
+  let state = defaults;
   try {
     const raw = localStorage.getItem(MYTHIC_KEY);
-    if (!raw) return defaults;
-    const p = JSON.parse(raw);
-    return {
-      tokens: Number.isFinite(p.tokens) ? Math.max(0, Math.floor(p.tokens)) : 0,
-      pitySteps: Number.isFinite(p.pitySteps) ? Math.max(0, Math.floor(p.pitySteps)) : 0,
-      totalCompleted: Number.isFinite(p.totalCompleted) ? Math.max(0, Math.floor(p.totalCompleted)) : 0,
-      totalTokensWon: Number.isFinite(p.totalTokensWon) ? Math.max(0, Math.floor(p.totalTokensWon)) : 0,
-    };
+    if (raw) {
+      const p = JSON.parse(raw);
+      const migratedBonus = Number.isFinite(p.bonusMilliPct)
+        ? Math.min(MAX_BONUS_MILLI_PCT, Math.max(0, Math.round(p.bonusMilliPct)))
+        : Number.isFinite(p.pitySteps)
+          ? Math.min(MAX_BONUS_MILLI_PCT, Math.max(0, Math.floor(p.pitySteps)) * 30)
+          : 0;
+      state = {
+        tokens: Number.isFinite(p.tokens) ? Math.max(0, Math.floor(p.tokens)) : 0,
+        bonusMilliPct: migratedBonus,
+        totalCompleted: Number.isFinite(p.totalCompleted) ? Math.max(0, Math.floor(p.totalCompleted)) : 0,
+        totalTokensWon: Number.isFinite(p.totalTokensWon) ? Math.max(0, Math.floor(p.totalTokensWon)) : 0,
+      };
+    }
   } catch {
-    return defaults;
+    state = defaults;
   }
+
+  // One-time local browser test token grant (writes immediately so StrictMode cannot double-grant)
+  let grantedTestToken = false;
+  try {
+    if (!localStorage.getItem(TEST_TOKEN_GRANT_KEY)) {
+      state = {
+        ...state,
+        tokens: state.tokens + 1,
+      };
+      localStorage.setItem(TEST_TOKEN_GRANT_KEY, '1');
+      localStorage.setItem(MYTHIC_KEY, JSON.stringify(state));
+      grantedTestToken = true;
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  return { state, grantedTestToken };
 }
 
 interface PersistedSettings {
@@ -210,7 +258,47 @@ function buildStrip(pool: WheelItem[], winner: WheelItem, total = 44, winnerIdx 
 
 export default function App() {
   const initial = useMemo(() => loadSettings(), []);
-  const [view, setView] = useState<ViewMode>('wheel');
+  const parsedUrlBingo = useMemo(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const seed = sp.get('bingo');
+      if (!seed) return null;
+      const d = sp.get('d');
+      const c = sp.get('c');
+      const f = sp.get('f');
+      return {
+        seed: seed.toUpperCase().slice(0, 24),
+        diff: (['all', 'easy', 'medium', 'hard'].includes(d || '') ? d : 'all') as 'all' | BingoDifficulty,
+        cat: (['all', 'trophy', 'distance', 'weapon', 'species', 'stealth', 'tactical'].includes(c || '') ? c : 'all') as 'all' | BingoCategory,
+        freeCenter: f !== '0',
+      };
+    } catch {
+      return null;
+    }
+  }, []);
+  const parsedUrlBingoRoom = useMemo(() => {
+    try {
+      const val = new URLSearchParams(window.location.search).get('bingoRoom');
+      return val ? val.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+  const parsedUrlRogueRoom = useMemo(() => {
+    try {
+      const val = new URLSearchParams(window.location.search).get('rogueRoom');
+      return val ? val.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 24) : null;
+    } catch {
+      return null;
+    }
+  }, []);
+  const [urlBingoSeed, setUrlBingoSeed] = useState(parsedUrlBingo);
+  const [urlBingoRoom, setUrlBingoRoom] = useState<string | null>(parsedUrlBingoRoom);
+  const [urlRogueRoom, setUrlRogueRoom] = useState<string | null>(parsedUrlRogueRoom);
+  const [view, setView] = useState<ViewMode>(
+    parsedUrlBingo || parsedUrlBingoRoom ? 'bingo' : parsedUrlRogueRoom ? 'roguelike' : 'wheel'
+  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [lang, setLang] = useState<Lang>(initial.lang);
   const [theme, setTheme] = useState<'dark' | 'light'>(initial.theme);
   const [offDlcs, setOffDlcs] = useState<Set<string>>(() => new Set(initial.offDlcs));
@@ -226,12 +314,15 @@ export default function App() {
   const [killCounts, setKillCounts] = useState<KillCountsMap>(() => loadKills());
   const [killUndoStack, setKillUndoStack] = useState<KillCountsMap[]>([]);
 
-  const [mythic, setMythic] = useState<MythicState>(() => loadMythic());
+  const initialMythic = useMemo(() => loadMythic(), []);
+  const [mythic, setMythic] = useState<MythicState>(initialMythic.state);
+  const [testTokenBanner, setTestTokenBanner] = useState<boolean>(initialMythic.grantedTestToken);
   const [challengeClaimed, setChallengeClaimed] = useState(false);
   const [mythicFeedback, setMythicFeedback] = useState('');
   const [stagOverlayOpen, setStagOverlayOpen] = useState(false);
   const [stagOverlayPreview, setStagOverlayPreview] = useState(false);
-  const [tokenPickerOpen, setTokenPickerOpen] = useState(false);
+  const [inventoryTokenActive, setInventoryTokenActive] = useState(false);
+  const [redeemToast, setRedeemToast] = useState('');
 
   const [run, setRun] = useState<RunState>(emptyRun);
   const [spinning, setSpinning] = useState(false);
@@ -253,6 +344,7 @@ export default function App() {
   const t = TRANSLATIONS[lang];
   const x = EXTRA_I18N[lang];
   const a = APP_I18N[lang];
+  const m = MODES_I18N[lang];
   const effectiveWeaponCount = hardcoreMode ? 1 : weaponCount;
 
   const allChallenges = useMemo(
@@ -316,7 +408,7 @@ export default function App() {
     }
   }, [killCounts]);
 
-  // Persist mythic token pity state
+  // Persist mythic token state
   useEffect(() => {
     try {
       localStorage.setItem(MYTHIC_KEY, JSON.stringify(mythic));
@@ -324,6 +416,13 @@ export default function App() {
       // ignore
     }
   }, [mythic]);
+
+  // Safety gate: never leave token selector activated if user runs out of tokens
+  useEffect(() => {
+    if (mythic.tokens <= 0 && inventoryTokenActive) {
+      setInventoryTokenActive(false);
+    }
+  }, [mythic.tokens, inventoryTokenActive]);
 
   // Load IndexedDB custom images on mount
   useEffect(() => {
@@ -750,29 +849,32 @@ export default function App() {
   const handleCompleteChallenge = () => {
     if (challengeClaimed || !run.challenge) return;
     setChallengeClaimed(true);
-    const currentChance = getMythicChancePct(mythic.pitySteps);
+    const currentChance = getMythicChancePct(mythic.bonusMilliPct);
     const roll = Math.random() * 100;
     const won = roll < currentChance;
 
     if (won) {
       setMythic((prev) => ({
         tokens: prev.tokens + 1,
-        pitySteps: 0,
+        bonusMilliPct: 0,
         totalCompleted: prev.totalCompleted + 1,
         totalTokensWon: prev.totalTokensWon + 1,
       }));
-      setMythicFeedback(x.mythicRollWin);
+      setMythicFeedback(hardcoreMode ? x.mythicBoarRollWin : x.mythicRollWin);
       setStagOverlayPreview(false);
       setStagOverlayOpen(true);
     } else {
-      const nextPity = Math.min(1000, mythic.pitySteps + 1);
-      const nextChanceText = formatChance(getMythicChancePct(nextPity), lang);
+      const step = hardcoreMode ? HARDCORE_STEP_MILLI_PCT : NORMAL_STEP_MILLI_PCT;
+      const nextBonus = Math.min(MAX_BONUS_MILLI_PCT, mythic.bonusMilliPct + step);
+      const nextChanceText = formatChance(getMythicChancePct(nextBonus), lang);
       setMythic((prev) => ({
         ...prev,
-        pitySteps: nextPity,
+        bonusMilliPct: nextBonus,
         totalCompleted: prev.totalCompleted + 1,
       }));
-      setMythicFeedback(x.mythicRollMiss(nextChanceText));
+      setMythicFeedback(
+        hardcoreMode ? x.mythicBoarRollMiss(nextChanceText) : x.mythicRollMiss(nextChanceText)
+      );
       soundEngine.ensureContext();
       soundEngine.playLockChime('reserve');
     }
@@ -782,7 +884,7 @@ export default function App() {
     weapon: Weapon,
     target: { kind: 'slot'; index: number } | { kind: 'sidearm' }
   ) => {
-    if (mythic.tokens <= 0) return;
+    if (mythic.tokens <= 0 || !inventoryTokenActive) return;
     setMythic((prev) => ({ ...prev, tokens: Math.max(0, prev.tokens - 1) }));
     setRun((prev) => {
       if (target.kind === 'slot' && target.index >= 0 && target.index < prev.weapons.length) {
@@ -804,7 +906,10 @@ export default function App() {
       runRef.current = next;
       return next;
     });
-    setTokenPickerOpen(false);
+    setInventoryTokenActive(false);
+    setView('wheel');
+    setRedeemToast(x.invRedeemedToast(weapon.name));
+    window.setTimeout(() => setRedeemToast(''), 4500);
   };
 
   const handleSaveSpeedrun = (elapsedMs: number): { isPb: boolean } => {
@@ -837,12 +942,34 @@ export default function App() {
     handleReset();
   };
 
-  const navItems: Array<{ key: ViewMode; label: string; short: string; icon: React.ReactNode }> = [
-    { key: 'wheel', label: t.navWheel, short: a.navWheelShort, icon: <Dices className="h-4 w-4" /> },
-    { key: 'leaderboard', label: a.navLeaderboard, short: a.navRankShort, icon: <Trophy className="h-4 w-4" /> },
-    { key: 'kills', label: x.navKills, short: a.navKillsShort, icon: <Crosshair className="h-4 w-4" /> },
-    { key: 'armory', label: t.navArmory, short: a.navArmoryShort, icon: <Package className="h-4 w-4" /> },
-    { key: 'images', label: t.navImages, short: a.navImagesShort, icon: <ImageIcon className="h-4 w-4" /> },
+  const navigateTo = (key: ViewMode) => {
+    if (key !== 'wheel') {
+      wheelRef.current?.cancelSpin();
+      busyRef.current = false;
+      setSpinning(false);
+    }
+    if (key !== 'inventory') {
+      setInventoryTokenActive(false);
+    }
+    setView(key);
+  };
+
+  const navItems: Array<{ key: ViewMode; label: string; icon: React.ReactNode; badge?: string | number }> = [
+    { key: 'dashboard', label: x.navDashboard, icon: <LayoutDashboard className="h-4 w-4" /> },
+    { key: 'wheel', label: t.navWheel, icon: <Dices className="h-4 w-4" /> },
+    { key: 'bingo', label: m.navBingo, icon: <Grid3x3 className="h-4 w-4" />, badge: m.bingoNavBadge },
+    { key: 'roguelike', label: m.navRoguelike, icon: <Skull className="h-4 w-4" />, badge: m.rogueNavBadge },
+    {
+      key: 'inventory',
+      label: x.navInventory,
+      icon: <Backpack className="h-4 w-4" />,
+      badge: mythic.tokens > 0 ? mythic.tokens : undefined,
+    },
+    { key: 'species', label: x.navSpecies, icon: <BookOpen className="h-4 w-4" />, badge: SPECIES_GUIDE.length },
+    { key: 'kills', label: x.navKills, icon: <Crosshair className="h-4 w-4" /> },
+    { key: 'leaderboard', label: a.navLeaderboard, icon: <Trophy className="h-4 w-4" />, badge: speedruns.length || undefined },
+    { key: 'armory', label: t.navArmory, icon: <Package className="h-4 w-4" />, badge: WEAPONS.length },
+    { key: 'images', label: t.navImages, icon: <ImageIcon className="h-4 w-4" /> },
   ];
 
   const steps = hardcoreMode
@@ -850,7 +977,7 @@ export default function App() {
     : [t.stepReserve, t.stepWeapons, t.stepBalance, t.stepSidearm, t.stepChallenge];
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] pb-20 text-[var(--ink)] transition-colors duration-300 md:pb-0">
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] transition-colors duration-300">
       {/* Subtle pulsing crimson edge vignette when Hardcore Mode is active */}
       {hardcoreMode && (
         <div
@@ -859,45 +986,29 @@ export default function App() {
         />
       )}
 
-      {/* Clean App Top Bar */}
+      {/* Clean App Top Bar with Unified Left Hamburger Drawer Trigger */}
       <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--canvas)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setView('wheel')}
-            className="font-display flex items-center gap-1.5 text-xl font-bold tracking-tight text-[var(--ink)] whitespace-nowrap shrink-0 sm:text-2xl"
-          >
-            <span>
-              theHunter <span className="text-[var(--brass)]">{t.appSubtitle}</span>
-            </span>
-          </button>
-
-          <nav className="hidden items-center gap-5 md:flex">
-            {navItems.map(({ key, label }) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (key !== 'wheel') {
-                    wheelRef.current?.cancelSpin();
-                    busyRef.current = false;
-                    setSpinning(false);
-                  }
-                  setView(key);
-                }}
-                className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  view === key
-                    ? 'text-[var(--ink)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {label}
-                {view === key && (
-                  <span className="absolute inset-x-0 -bottom-[21px] h-[2px] bg-[var(--brass)]" />
-                )}
-              </button>
-            ))}
-          </nav>
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label={x.openMenuLabel}
+              aria-expanded={drawerOpen}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition-colors hover:border-[var(--brass)]/55 hover:bg-[var(--surface-hover)]"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('dashboard')}
+              className="font-display flex items-center gap-1.5 truncate text-xl font-bold tracking-tight text-[var(--ink)] whitespace-nowrap sm:text-2xl"
+            >
+              <span>
+                theHunter <span className="text-[var(--brass)]">{t.appSubtitle}</span>
+              </span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
@@ -968,6 +1079,91 @@ export default function App() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+        {view === 'dashboard' && (
+          <DashboardPanel
+            t={t}
+            x={x}
+            m={m}
+            hardcoreMode={hardcoreMode}
+            killCounts={killCounts}
+            mythicTokens={mythic.tokens}
+            mythicChanceText={formatChance(getMythicChancePct(mythic.bonusMilliPct), lang)}
+            mythicCompleted={mythic.totalCompleted}
+            speedruns={speedruns}
+            ownedReservesCount={allReserves.filter((r) => !r.dlcKey || !offDlcs.has(r.dlcKey)).length}
+            totalReservesCount={allReserves.length}
+            activeWeaponsCount={WEAPONS.filter((w) => !w.dlcKey || !offDlcs.has(w.dlcKey)).length}
+            totalWeaponsCount={WEAPONS.length}
+            speciesCount={SPECIES_GUIDE.length}
+            onNavigate={(nextView) => navigateTo(nextView)}
+            onPreviewStag={() => {
+              setStagOverlayPreview(true);
+              setStagOverlayOpen(true);
+            }}
+          />
+        )}
+
+        {view === 'bingo' && (
+          <BingoPanel
+            lang={lang}
+            m={m}
+            hunterName={profile?.name}
+            initialUrlSeed={urlBingoSeed}
+            initialUrlRoom={urlBingoRoom}
+            onConsumeUrlSeed={() => setUrlBingoSeed(null)}
+            onConsumeUrlRoom={() => setUrlBingoRoom(null)}
+          />
+        )}
+
+        {view === 'roguelike' && (
+          <RoguelikePanel
+            lang={lang}
+            m={m}
+            hunterName={profile?.name}
+            initialUrlRoom={urlRogueRoom}
+            onConsumeUrlRoom={() => setUrlRogueRoom(null)}
+          />
+        )}
+
+        {view === 'inventory' && (
+          <InventoryPanel
+            t={t}
+            x={x}
+            lang={lang}
+            hardcoreMode={hardcoreMode}
+            mythicTokens={mythic.tokens}
+            chancePct={getMythicChancePct(mythic.bonusMilliPct)}
+            chanceText={formatChance(getMythicChancePct(mythic.bonusMilliPct), lang)}
+            maxChancePct={MAX_CHANCE_PCT}
+            normalStepText={formatChance(NORMAL_STEP_MILLI_PCT / 1000, lang)}
+            hardcoreStepText={formatChance(HARDCORE_STEP_MILLI_PCT / 1000, lang)}
+            totalCompleted={mythic.totalCompleted}
+            totalTokensWon={mythic.totalTokensWon}
+            tokenActivated={inventoryTokenActive}
+            testTokenBanner={testTokenBanner}
+            reserve={run.reserve}
+            equippedWeapons={run.weapons}
+            sidearm={run.sidearm}
+            customImages={customImages}
+            wikiCache={wikiCache}
+            onActivateToken={() => {
+              if (mythic.tokens > 0) setInventoryTokenActive(true);
+            }}
+            onDeactivateToken={() => setInventoryTokenActive(false)}
+            onRedeemWeapon={handleRedeemToken}
+            onDismissTestBanner={() => setTestTokenBanner(false)}
+            onGoToWheel={() => navigateTo('wheel')}
+          />
+        )}
+
+        {view === 'species' && (
+          <SpeciesGuidePanel
+            lang={lang}
+            x={x}
+            classShortLabel={t.classShort}
+          />
+        )}
+
         {view === 'wheel' && (
           <div className="space-y-8">
             {/* Prominent photorealistic Antler Crest banner when Hardcore Mode is active */}
@@ -1152,12 +1348,12 @@ export default function App() {
               playShotLabel={x.playWeaponShot}
               onReset={handleReset}
               mythicTokens={mythic.tokens}
-              mythicChanceText={formatChance(getMythicChancePct(mythic.pitySteps), lang)}
+              mythicChanceText={formatChance(getMythicChancePct(mythic.bonusMilliPct), lang)}
               mythicCompleted={mythic.totalCompleted}
               challengeClaimed={challengeClaimed}
               mythicFeedback={mythicFeedback}
               onCompleteChallenge={handleCompleteChallenge}
-              onOpenTokenPicker={() => setTokenPickerOpen(true)}
+              onOpenInventory={() => navigateTo('inventory')}
               onPreviewStag={() => {
                 setStagOverlayPreview(true);
                 setStagOverlayOpen(true);
@@ -1198,6 +1394,7 @@ export default function App() {
         {view === 'armory' && (
           <DlcArmoryPanel
             t={t}
+            x={x}
             allReserves={allReserves}
             offDlcs={offDlcs}
             onToggleDlc={handleToggleDlc}
@@ -1258,55 +1455,41 @@ export default function App() {
       <MythicStagOverlay
         open={stagOverlayOpen}
         isPreview={stagOverlayPreview}
+        hardcoreMode={hardcoreMode}
         x={x}
         onClose={() => setStagOverlayOpen(false)}
         onRedeemNow={() => {
           setStagOverlayOpen(false);
-          setTokenPickerOpen(true);
+          navigateTo('inventory');
         }}
       />
 
-      <TokenWeaponPicker
-        open={tokenPickerOpen}
-        t={t}
-        x={x}
-        reserve={run.reserve}
-        equippedWeapons={run.weapons}
-        sidearm={run.sidearm}
-        customImages={customImages}
-        wikiCache={wikiCache}
-        onSelect={handleRedeemToken}
-        onClose={() => setTokenPickerOpen(false)}
+      <SidebarDrawer
+        open={drawerOpen}
+        activeKey={view}
+        items={navItems}
+        appTitle="theHunter"
+        appSubtitle={t.appSubtitle}
+        menuTitle={x.menuTitle}
+        closeLabel={x.closeMenuLabel}
+        hardcoreMode={hardcoreMode}
+        hardcoreLabel={a.hardcoreActiveBadge}
+        mythicChanceText={formatChance(getMythicChancePct(mythic.bonusMilliPct), lang)}
+        mythicTokens={mythic.tokens}
+        mythicChanceLabel={x.mythicChanceLabel}
+        mythicTokensLabel={x.mythicTokensLabel}
+        onSelect={navigateTo}
+        onClose={() => setDrawerOpen(false)}
       />
 
-      {/* Native-style Mobile Bottom Navigation Bar */}
-      <nav
-        aria-label="Mobile Navigation"
-        className="pb-safe fixed inset-x-0 bottom-0 z-50 border-t border-[var(--line)] bg-[var(--canvas)]/96 backdrop-blur-md md:hidden"
-      >
-        <div className="grid grid-cols-5">
-          {navItems.map(({ key, short, icon }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                if (key !== 'wheel') {
-                  wheelRef.current?.cancelSpin();
-                  busyRef.current = false;
-                  setSpinning(false);
-                }
-                setView(key);
-              }}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition-colors ${
-                view === key ? 'text-[var(--brass)]' : 'text-[var(--ink-muted)]'
-              }`}
-            >
-              {icon}
-              <span>{short}</span>
-            </button>
-          ))}
+      {redeemToast && (
+        <div
+          role="status"
+          className="fixed right-4 bottom-4 z-[100] max-w-sm rounded-xl border border-[var(--brass)]/60 bg-[var(--surface)] px-4 py-3 text-xs font-semibold text-[var(--ink)] shadow-2xl"
+        >
+          {redeemToast}
         </div>
-      </nav>
+      )}
 
       <OfflineIndicator message={a.offlineBanner} />
     </div>

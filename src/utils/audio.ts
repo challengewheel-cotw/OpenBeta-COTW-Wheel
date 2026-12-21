@@ -744,6 +744,37 @@ class SoundEngine {
         break;
       }
 
+      case 'wild_boar': {
+        // Charging European wild boar: aggressive guttural grunt-snort burst + tusks snap
+        [0, 0.34, 0.68].forEach((off, idx) => {
+          this.playDynamicFormantCall(
+            ctx,
+            now + off,
+            idx === 1 ? 0.32 : 0.24,
+            [idx === 2 ? 125 : 88, idx === 1 ? 156 : 118, 60],
+            [
+              { from: 190, mid: 340, to: 165, q: 1.9, gain: 1.05 },
+              { from: 460, mid: 690, to: 380, q: 2.3, gain: 0.68 },
+              { from: 980, mid: 1320, to: 760, q: 2.8, gain: 0.32 },
+            ],
+            { wave: 'sawtooth', vibratoHz: 28, vibratoDepth: 16, raspAmount: 0.96, breathAmount: 0.56, wet: 0.45, volume: 0.34 - idx * 0.03, midAt: 0.28 }
+          );
+        });
+        // Deep rushing exhale squeal-grunt as boar leaps
+        this.playDynamicFormantCall(
+          ctx,
+          now + 1.02,
+          0.38,
+          [148, 220, 74],
+          [
+            { from: 320, mid: 580, to: 210, q: 2.1, gain: 0.92 },
+            { from: 740, mid: 1120, to: 490, q: 2.6, gain: 0.5 },
+          ],
+          { wave: 'sawtooth', vibratoHz: 24, vibratoDepth: 14, raspAmount: 0.9, breathAmount: 0.48, wet: 0.52, volume: 0.26, midAt: 0.24 }
+        );
+        break;
+      }
+
       case 'elk': {
         // Rocky Mountain Elk piercing bugle sweep + three guttural chuckles
         this.playDynamicFormantCall(

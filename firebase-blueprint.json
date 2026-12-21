@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "BingoRoom": {
+      "title": "BingoRoom",
+      "description": "Shared 5x5 Hunt Bingo multiplayer room metadata with deterministic seed and winner lock.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "description": "Uppercase alphanumeric room code (e.g. BNG-4821).",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seed": {
+          "type": "string",
+          "description": "Deterministic board seed code.",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "diff": {
+          "type": "string",
+          "description": "Bingo task difficulty filter.",
+          "enum": ["all", "easy", "medium", "hard"]
+        },
+        "cat": {
+          "type": "string",
+          "description": "Bingo task category filter.",
+          "enum": ["all", "trophy", "distance", "weapon", "species", "stealth", "tactical"]
+        },
+        "freeCenter": {
+          "type": "boolean",
+          "description": "Whether the center square is a free joker."
+        },
+        "status": {
+          "type": "string",
+          "description": "Room lifecycle state. Terminal value 'finished' locks further updates.",
+          "enum": ["waiting", "playing", "finished"]
+        },
+        "winnerUid": {
+          "type": "string",
+          "description": "UID of the first player to finish a Bingo line (empty string if none).",
+          "maxLength": 128
+        },
+        "winnerName": {
+          "type": "string",
+          "description": "Display nickname of the winner (zero PII).",
+          "maxLength": 40
+        },
+        "winnerTimeMs": {
+          "type": "integer",
+          "description": "Elapsed finish time in milliseconds (0..86400000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "roomId",
+        "hostUid",
+        "seed",
+        "diff",
+        "cat",
+        "freeCenter",
+        "status",
+        "winnerUid",
+        "winnerName",
+        "winnerTimeMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BingoPlayer": {
+      "title": "BingoPlayer",
+      "description": "Per-player live progress inside a Bingo multiplayer room (zero PII).",
+      "type": "object",
+      "properties": {
+        "playerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Parent Bingo room ID.",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public hunter nickname (no email/PII).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "checkedCount": {
+          "type": "integer",
+          "description": "Number of completed squares (0..25)."
+        },
+        "linesCount": {
+          "type": "integer",
+          "description": "Number of completed Bingo lines (0..12)."
+        },
+        "isBlackout": {
+          "type": "boolean",
+          "description": "Whether all 25 squares are complete."
+        },
+        "finishedAtMs": {
+          "type": "integer",
+          "description": "Elapsed finish time in ms when first Bingo hit (0..86400000)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Player live status.",
+          "enum": ["playing", "bingo", "blackout"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "playerUid",
+        "roomId",
+        "displayName",
+        "checkedCount",
+        "linesCount",
+        "isBlackout",
+        "finishedAtMs",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RogueRoom": {
+      "title": "RogueRoom",
+      "description": "Shared Roguelike Hunt Run multiplayer room metadata.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "description": "Uppercase alphanumeric room code (e.g. RGL-7392).",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Shared run difficulty mode.",
+          "enum": ["standard", "brutal"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Room lifecycle state. Terminal value 'finished' locks further updates.",
+          "enum": ["waiting", "playing", "finished"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["roomId", "hostUid", "difficulty", "status", "createdAt", "updatedAt"]
+    },
+    "RoguePlayer": {
+      "title": "RoguePlayer",
+      "description": "Per-player live standing inside a Roguelike multiplayer room (zero PII).",
+      "type": "object",
+      "properties": {
+        "playerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the player.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "description": "Parent Roguelike room ID.",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public hunter nickname (no email/PII).",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "stage": {
+          "type": "integer",
+          "description": "Current stage reached (1..999)."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Accumulated score (0..10000000)."
+        },
+        "jokers": {
+          "type": "integer",
+          "description": "Remaining reroll jokers (0..99)."
+        },
+        "shields": {
+          "type": "integer",
+          "description": "Remaining run shields (0..99)."
+        },
+        "bonusPct": {
+          "type": "integer",
+          "description": "Current score bonus percentage (0..5000)."
+        },
+        "upgradesCount": {
+          "type": "integer",
+          "description": "Number of upgrades drafted in this run (0..500)."
+        },
+        "alive": {
+          "type": "boolean",
+          "description": "Whether the hunter is still alive in the run."
+        },
+        "cause": {
+          "type": "string",
+          "description": "Elimination cause if perma-dead (empty while alive).",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "playerUid",
+        "roomId",
+        "displayName",
+        "stage",
+        "score",
+        "jokers",
+        "shields",
+        "bonusPct",
+        "upgradesCount",
+        "alive",
+        "cause",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bingoRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/BingoRoom" },
+      "description": "Shared 5x5 Hunt Bingo multiplayer rooms joined by exact room code."
+    },
+    "/bingoRooms/{roomId}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/BingoPlayer" },
+      "description": "Live progress documents for each authenticated player in a Bingo room."
+    },
+    "/rogueRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/RogueRoom" },
+      "description": "Shared Roguelike Hunt Run multiplayer rooms joined by exact room code."
+    },
+    "/rogueRooms/{roomId}/players/{playerUid}": {
+      "schema": { "$ref": "#/entities/RoguePlayer" },
+      "description": "Live leaderboard standings for each authenticated player in a Roguelike room."
+    }
+  }
+}

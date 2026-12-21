@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRightLeft,
+  Backpack,
   Check,
   Copy,
   Crosshair,
@@ -54,7 +55,7 @@ interface LoadoutPanelProps {
   challengeClaimed: boolean;
   mythicFeedback: string;
   onCompleteChallenge: () => void;
-  onOpenTokenPicker: () => void;
+  onOpenInventory: () => void;
   onPreviewStag: () => void;
   a: AppStrings;
   hardcoreMode: boolean;
@@ -82,7 +83,7 @@ export const LoadoutPanel: React.FC<LoadoutPanelProps> = ({
   challengeClaimed,
   mythicFeedback,
   onCompleteChallenge,
-  onOpenTokenPicker,
+  onOpenInventory,
   onPreviewStag,
   a,
   hardcoreMode,
@@ -165,11 +166,11 @@ export const LoadoutPanel: React.FC<LoadoutPanelProps> = ({
         {mythicTokens > 0 && (
           <button
             type="button"
-            onClick={onOpenTokenPicker}
+            onClick={onOpenInventory}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brass)] px-3 py-1.5 text-xs font-bold text-[var(--brass-ink)] transition-colors hover:bg-[var(--brass-bright)] whitespace-nowrap"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            {x.redeemTokenBtn} ({mythicTokens})
+            <Backpack className="h-3.5 w-3.5" />
+            {x.invOpenBtn} ({mythicTokens})
           </button>
         )}
         <button

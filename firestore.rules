@@ -1,0 +1,298 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 24 && code.matches('^[A-Z0-9\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp;
+    }
+
+    // --- Entity Validation Blueprints (NO existing()/diff() inside!) ---
+    function isValidBingoRoom(data, roomId) {
+      return data.keys().hasAll([
+        'roomId', 'hostUid', 'seed', 'diff', 'cat', 'freeCenter',
+        'status', 'winnerUid', 'winnerName', 'winnerTimeMs', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'roomId', 'hostUid', 'seed', 'diff', 'cat', 'freeCenter',
+        'status', 'winnerUid', 'winnerName', 'winnerTimeMs', 'createdAt', 'updatedAt'
+      ])
+      && isValidRoomCode(data.roomId)
+      && data.roomId == roomId
+      && isValidId(data.hostUid)
+      && data.seed is string && data.seed.size() >= 3 && data.seed.size() <= 24 && data.seed.matches('^[A-Z0-9\\-]+$')
+      && data.diff in ['all', 'easy', 'medium', 'hard']
+      && data.cat in ['all', 'trophy', 'distance', 'weapon', 'species', 'stealth', 'tactical']
+      && data.freeCenter is bool
+      && data.status in ['waiting', 'playing', 'finished']
+      && data.winnerUid is string && data.winnerUid.size() <= 128
+      && data.winnerName is string && data.winnerName.size() <= 40
+      && data.winnerTimeMs is int && data.winnerTimeMs >= 0 && data.winnerTimeMs <= 86400000
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBingoPlayer(data, roomId, playerUid) {
+      return data.keys().hasAll([
+        'playerUid', 'roomId', 'displayName', 'checkedCount', 'linesCount',
+        'isBlackout', 'finishedAtMs', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'playerUid', 'roomId', 'displayName', 'checkedCount', 'linesCount',
+        'isBlackout', 'finishedAtMs', 'status', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.playerUid)
+      && data.playerUid == playerUid
+      && isValidRoomCode(data.roomId)
+      && data.roomId == roomId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && data.checkedCount is int && data.checkedCount >= 0 && data.checkedCount <= 25
+      && data.linesCount is int && data.linesCount >= 0 && data.linesCount <= 12
+      && data.isBlackout is bool
+      && data.finishedAtMs is int && data.finishedAtMs >= 0 && data.finishedAtMs <= 86400000
+      && data.status in ['playing', 'bingo', 'blackout']
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRogueRoom(data, roomId) {
+      return data.keys().hasAll(['roomId', 'hostUid', 'difficulty', 'status', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['roomId', 'hostUid', 'difficulty', 'status', 'createdAt', 'updatedAt'])
+      && isValidRoomCode(data.roomId)
+      && data.roomId == roomId
+      && isValidId(data.hostUid)
+      && data.difficulty in ['standard', 'brutal']
+      && data.status in ['waiting', 'playing', 'finished']
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRoguePlayer(data, roomId, playerUid) {
+      return data.keys().hasAll([
+        'playerUid', 'roomId', 'displayName', 'stage', 'score',
+        'jokers', 'shields', 'bonusPct', 'upgradesCount', 'alive',
+        'cause', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'playerUid', 'roomId', 'displayName', 'stage', 'score',
+        'jokers', 'shields', 'bonusPct', 'upgradesCount', 'alive',
+        'cause', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.playerUid)
+      && data.playerUid == playerUid
+      && isValidRoomCode(data.roomId)
+      && data.roomId == roomId
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40
+      && data.stage is int && data.stage >= 1 && data.stage <= 999
+      && data.score is int && data.score >= 0 && data.score <= 10000000
+      && data.jokers is int && data.jokers >= 0 && data.jokers <= 99
+      && data.shields is int && data.shields >= 0 && data.shields <= 99
+      && data.bonusPct is int && data.bonusPct >= 0 && data.bonusPct <= 5000
+      && data.upgradesCount is int && data.upgradesCount >= 0 && data.upgradesCount <= 500
+      && data.alive is bool
+      && data.cause is string && data.cause.size() <= 80
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Bingo Multiplayer Rooms ---
+    match /bingoRooms/{roomId} {
+      // Join by exact room code only; zero PII is stored in room docs
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      // Scoped list: host can query only rooms they created
+      allow list: if isSignedIn() && existing().hostUid == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidBingoRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().winnerUid == ''
+        && incoming().winnerName == ''
+        && incoming().winnerTimeMs == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidBingoRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && incoming().roomId == existing().roomId
+        && incoming().hostUid == existing().hostUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Host starts or closes the room
+          (
+            existing().hostUid == request.auth.uid
+            && incoming().status in ['playing', 'finished']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          ||
+          // Action: First verified room member claims Bingo win (locked once claimed)
+          (
+            existing().winnerUid == ''
+            && incoming().winnerUid == request.auth.uid
+            && incoming().winnerName.size() >= 1
+            && incoming().winnerTimeMs >= 100
+            && incoming().status == 'finished'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['winnerUid', 'winnerName', 'winnerTimeMs', 'status', 'updatedAt'])
+            && exists(/databases/$(database)/documents/bingoRooms/$(roomId)/players/$(request.auth.uid))
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && existing().hostUid == request.auth.uid;
+
+      match /players/{playerUid} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && exists(/databases/$(database)/documents/bingoRooms/$(roomId))
+          && (
+            playerUid == request.auth.uid
+            || exists(/databases/$(database)/documents/bingoRooms/$(roomId)/players/$(request.auth.uid))
+          );
+
+        allow list: if isSignedIn()
+          && exists(/databases/$(database)/documents/bingoRooms/$(roomId))
+          && exists(/databases/$(database)/documents/bingoRooms/$(roomId)/players/$(request.auth.uid));
+
+        allow create: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid
+          && isValidBingoPlayer(incoming(), roomId, playerUid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/bingoRooms/$(roomId));
+
+        allow update: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid
+          && isValidBingoPlayer(incoming(), roomId, playerUid)
+          && incoming().playerUid == existing().playerUid
+          && incoming().roomId == existing().roomId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/bingoRooms/$(roomId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'checkedCount', 'linesCount', 'isBlackout',
+            'finishedAtMs', 'status', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid;
+      }
+    }
+
+    // --- Roguelike Multiplayer Rooms ---
+    match /rogueRooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId);
+      allow list: if isSignedIn() && existing().hostUid == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidRogueRoom(incoming(), roomId)
+        && incoming().hostUid == request.auth.uid
+        && incoming().status == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && isValidRogueRoom(incoming(), roomId)
+        && existing().status != 'finished'
+        && existing().hostUid == request.auth.uid
+        && incoming().roomId == existing().roomId
+        && incoming().hostUid == existing().hostUid
+        && incoming().difficulty == existing().difficulty
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().status in ['playing', 'finished']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isVerifiedUser()
+        && isValidRoomCode(roomId)
+        && existing().hostUid == request.auth.uid;
+
+      match /players/{playerUid} {
+        allow get: if isSignedIn()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && exists(/databases/$(database)/documents/rogueRooms/$(roomId))
+          && (
+            playerUid == request.auth.uid
+            || exists(/databases/$(database)/documents/rogueRooms/$(roomId)/players/$(request.auth.uid))
+          );
+
+        allow list: if isSignedIn()
+          && exists(/databases/$(database)/documents/rogueRooms/$(roomId))
+          && exists(/databases/$(database)/documents/rogueRooms/$(roomId)/players/$(request.auth.uid));
+
+        allow create: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid
+          && isValidRoguePlayer(incoming(), roomId, playerUid)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/rogueRooms/$(roomId));
+
+        allow update: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid
+          && isValidRoguePlayer(incoming(), roomId, playerUid)
+          && incoming().playerUid == existing().playerUid
+          && incoming().roomId == existing().roomId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/rogueRooms/$(roomId))
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'stage', 'score', 'jokers', 'shields',
+            'bonusPct', 'upgradesCount', 'alive', 'cause', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser()
+          && isValidRoomCode(roomId)
+          && isValidId(playerUid)
+          && playerUid == request.auth.uid;
+      }
+    }
+  }
+}

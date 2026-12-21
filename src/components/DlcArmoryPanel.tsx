@@ -12,9 +12,11 @@ import {
   parseClassSpec,
 } from '../data/gameData';
 import { Translations } from '../data/i18n';
+import { ExtraTranslations } from '../data/extraI18n';
 
 interface DlcArmoryPanelProps {
   t: Translations;
+  x: ExtraTranslations;
   allReserves: Reserve[];
   offDlcs: Set<string>;
   onToggleDlc: (key: string) => void;
@@ -43,6 +45,7 @@ const CALL_OPTIONS: AnimalCallId[] = [
 
 export const DlcArmoryPanel: React.FC<DlcArmoryPanelProps> = ({
   t,
+  x,
   allReserves,
   offDlcs,
   onToggleDlc,
@@ -53,6 +56,7 @@ export const DlcArmoryPanel: React.FC<DlcArmoryPanelProps> = ({
 }) => {
   const [filter, setFilter] = useState<'all' | 'reserves' | 'packs'>('all');
   const [query, setQuery] = useState('');
+  const [showVariants, setShowVariants] = useState(true);
   const [name, setName] = useState('');
   const [classes, setClasses] = useState('1-8');
   const [biome, setBiome] = useState<BiomeKey>('f');
@@ -86,17 +90,34 @@ export const DlcArmoryPanel: React.FC<DlcArmoryPanelProps> = ({
     [allReserves, filter, q, t]
   );
 
+  const matchingWeapons = useMemo(() => {
+    if (!q) return [];
+    return WEAPONS.filter((w) => {
+      if (!showVariants && w.isVariant) return false;
+      return w.name.toLowerCase().includes(q) || (w.baseModel?.toLowerCase().includes(q) ?? false);
+    });
+  }, [q, showVariants]);
+
+  const getWeaponSourceLabel = (dlcKey: string) => {
+    if (!dlcKey) return t.baseGameLabel;
+    const res = allReserves.find((r) => r.dlcKey === dlcKey);
+    if (res) return res.name;
+    const pack = WEAPON_PACKS.find((p) => p.key === dlcKey);
+    if (pack) return pack.name;
+    return dlcKey.toUpperCase();
+  };
+
   const filteredPacks = useMemo(
     () =>
       WEAPON_PACKS.filter((p) => {
         if (filter === 'reserves') return false;
         if (!q) return true;
-        const weaponNames = WEAPONS.filter((w) => w.dlcKey === p.key)
+        const weaponNames = WEAPONS.filter((w) => w.dlcKey === p.key && (showVariants || !w.isVariant))
           .map((w) => w.name.toLowerCase())
           .join(' ');
         return p.name.toLowerCase().includes(q) || weaponNames.includes(q);
       }),
-    [filter, q]
+    [filter, q, showVariants]
   );
 
   const handleEnableAll = () => onSetOffDlcs(new Set());
@@ -200,27 +221,77 @@ export const DlcArmoryPanel: React.FC<DlcArmoryPanelProps> = ({
           })}
         </div>
 
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] py-2 pr-8 pl-9 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear search"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto sm:justify-end">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink-muted)] whitespace-nowrap">
+            <input
+              type="checkbox"
+              checked={showVariants}
+              onChange={(e) => setShowVariants(e.target.checked)}
+              className="h-4 w-4 accent-[var(--brass)]"
+            />
+            <span>{x.showVariantsLabel}</span>
+          </label>
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.searchPlaceholder}
+              className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface)] py-2 pr-8 pl-9 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Direct Weapon Search Results (e.g. searching ".300 Canning Magnum") */}
+      {matchingWeapons.length > 0 && (
+        <div className="space-y-3 rounded-xl border border-[var(--brass)]/35 bg-[var(--surface)] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-display text-lg font-semibold text-[var(--ink)]">
+              {x.weaponMatchesTitle} ({matchingWeapons.length})
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {matchingWeapons.map((w) => {
+              const isOwned = !w.dlcKey || !offDlcs.has(w.dlcKey);
+              return (
+                <div
+                  key={w.name}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[var(--ink)]">
+                      {w.name}
+                    </p>
+                    <p className="mt-0.5 truncate text-[var(--ink-muted)] tabular-nums">
+                      {t.classShort} {w.classes} · {getWeaponSourceLabel(w.dlcKey)}
+                      {w.isVariant ? ` · ${x.variantBadge}` : ''}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 font-semibold ${
+                      isOwned ? 'text-[var(--brass)]' : 'text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    {isOwned ? t.ownedStatus : t.notOwnedStatus}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Reserves Grid */}
       {filteredReserves.length > 0 && (
@@ -319,7 +390,7 @@ export const DlcArmoryPanel: React.FC<DlcArmoryPanelProps> = ({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredPacks.map((pack) => {
               const isOwned = !offDlcs.has(pack.key);
-              const included = WEAPONS.filter((w) => w.dlcKey === pack.key);
+              const included = WEAPONS.filter((w) => w.dlcKey === pack.key && (showVariants || !w.isVariant));
               return (
                 <button
                   key={pack.key}
